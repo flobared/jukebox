@@ -119,11 +119,11 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 <button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="mode"></button> <button class="pill" type="button" id="test">Tester : demander l’heure</button><p id="ver" style="margin:14px 0 8px;font-size:17px;font-weight:700"></p><button class="pill" type="button" id="maj">Mettre à jour</button></div>
 <div id="tabs"></div><div id="out"></div>
 </div></div>
-<script src="catalogue.js?v=9"></script>
+<script src="catalogue.js?v=10"></script>
 <audio id="au" preload="none"></audio>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},VERSION=9;
+var $=function(i){return document.getElementById(i)},VERSION=10;
 function load(k,d){try{var v=JSON.parse(localStorage.getItem('jb_'+k));return v===null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem('jb_'+k,JSON.stringify(v))}catch(e){}}
 function btn(label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
@@ -158,7 +158,7 @@ function show(it){now=it;
  if(it.r){$('sta').textContent=it.n;$('via').textContent=it.direct?'En direct':'Demandée à Alexa';$('needle').style.transform='translateX('+(20+hash(it.n)%225)+'px)'}
  else{$('lab').textContent=it.n.length>24?it.n.slice(0,22)+'…':it.n;$('lab').style.background=colors[hash(it.n)%7]}
 }
-function hush(){au.pause();au.removeAttribute('src');au.load()}
+function hush(){want=false;au.pause();au.removeAttribute('src');au.load()}
 /* envoi silencieux : Voice Monkey déclenche une routine Alexa */
 var ERR={INVALID_TOKEN:'Code Voice Monkey refusé : refaites le QR code',UNAUTHORIZED:'Code Voice Monkey refusé : refaites le QR code',DEVICE_NOT_FOUND:'Ce disque n’existe plus dans Voice Monkey',MONTHLY_QUOTA_EXCEEDED:'Limite gratuite du mois atteinte',THROTTLED:'Trop de demandes : attendez une minute',ALEXA_TRIGGER_FAILED:'Alexa n’a pas répondu : réessayez'};
 function vkey(s){return key(s).replace(/s/g,'')}
@@ -182,7 +182,7 @@ function silent(){return!!vm||out==='ipad'}
 function theme(n,p,i,tries){
  var l=THEMES[n];i=(i+l.length)%l.length;if(window.speechSynthesis)speechSynthesis.cancel();
  show({n:n,p:p,direct:true,th:i,tries:tries||0});turn(false);msg('Connexion à '+l[i][0]+'…');
- au.src=l[i][1];var q=au.play();if(q&&q.catch)q.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la musique')});mark()}
+ begin(l[i][1]);var q=au.play();if(q&&q.catch)q.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la musique')});mark()}
 function music(n,p){
  if(silent()&&!(vm&&vfind(n))){if(THEMES[n])theme(n,p,0);else msg(n+' : demandez-le à la voix à Alexa');return}
  if(vm){var d=vfind(n);
@@ -236,16 +236,34 @@ function radio(it){
   if(!u){msg(it.n+' : pas de direct trouvé. Essayez « Echo ».');prime();return}
   if(window.speechSynthesis)speechSynthesis.cancel();
   show({n:it.n,r:1,u:it.u,id:it.id,direct:true});turn(false);msg('Connexion à '+it.n+'…');
-  au.src=u;var p=au.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la radio')});
+  begin(u);var p=au.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la radio')});
   if(it.id)api('url/'+it.id,function(){});
  }else{hush();show({n:it.n,r:1,u:it.u,id:it.id});turn(true);say('mets la radio '+it.n)}
  mark();
 }
-au.addEventListener('playing',function(){if(now&&now.direct){turn(true);msg('En direct : '+(now.th!==undefined?THEMES[now.n][now.th][0]:now.n));if(now.th!==undefined)now.tries=0}});
-au.addEventListener('waiting',function(){if(now&&now.direct&&!au.paused)msg('Chargement de '+now.n+'…')});
-au.addEventListener('error',function(){if(now&&now.direct&&au.getAttribute('src')){
+/* surveillance : si le flux se fige, se termine ou tombe en erreur, on le relance tout seul */
+var want=false,began=false,lastT=0,lastMove=0,secs=0,retry=0,steady=0;
+function begin(u){want=true;began=false;lastT=0;lastMove=Date.now();secs=0;retry=0;steady=0;au.src=u}
+function label(){return now.th!==undefined?THEMES[now.n][now.th][0]:now.n}
+function clock(){return Math.floor(secs/60)+':'+('0'+secs%60).slice(-2)}
+function giveUp(){
  if(now.th!==undefined&&now.tries+1<THEMES[now.n].length){theme(now.n,now.p,now.th+1,now.tries+1);return}
- turn(false);msg(now.n+' ne répond pas. '+(now.th!==undefined?'Réessayez plus tard.':'Essayez une autre radio.'))}});
+ want=false;turn(false);msg(now.n+' ne répond pas. '+(now.th!==undefined?'Réessayez plus tard.':'Essayez une autre radio.'))}
+function again(){
+ if(!want||!now||!now.direct)return;
+ if(!began||retry>=4){giveUp();return}
+ retry++;steady=0;lastT=0;lastMove=Date.now();msg('Flux coupé, reconnexion à '+label()+'…');
+ var u=au.getAttribute('src');au.src=u;var p=au.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError'){want=false;turn(false);msg('Flux coupé. Touchez « Reprendre »')}})}
+au.addEventListener('playing',function(){if(want&&now&&now.direct){began=true;lastMove=Date.now();turn(true);msg('En direct : '+label()+' · '+clock());if(now.th!==undefined)now.tries=0}});
+au.addEventListener('waiting',function(){if(want&&now&&now.direct&&!au.paused&&!began)msg('Chargement de '+now.n+'…')});
+au.addEventListener('error',function(){if(want&&au.getAttribute('src'))again()});
+au.addEventListener('ended',again);
+setInterval(function(){
+ if(!want||!now||!now.direct)return;
+ if(began&&au.paused&&!au.ended&&!au.error){if(Date.now()-lastMove>2500){want=false;turn(false);msg('Coupé par l’iPad à '+clock()+'. Vérifiez le Bluetooth, puis « Reprendre »')}return}
+ if(au.currentTime!==lastT){lastT=au.currentTime;lastMove=Date.now();secs++;if(++steady>30)retry=0;msg('En direct : '+label()+' · '+clock())}
+ else if(Date.now()-lastMove>(began?7000:20000))again();
+},1000);
 function neighbours(){return tab===0?favs.filter(function(f){return f.r}):CHIPS[R.chip].list&&!R.name?CHIPS[R.chip].list.map(function(n){return{n:n,r:1}}):R.items}
 function control(c){
  if(now&&now.th!==undefined&&(c==='Suivant'||c==='Reprendre')){theme(now.n,now.p,now.th+(c==='Suivant'?1:0));return}
