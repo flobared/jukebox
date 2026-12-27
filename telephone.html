@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Relier le jukebox à l’Echo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:560px;padding:20px;background:#fff1d0;color:#2a1015;font:18px/1.45 system-ui,sans-serif}
+h1{font-size:27px;line-height:1.2;margin:0 0 12px}h2{font-size:20px;margin:28px 0 6px}ol{padding-left:26px;margin:6px 0}li{margin:7px 0}
+a.b,button{display:block;width:100%;padding:14px;border:0;border-radius:10px;background:#1a5a66;color:#fff;font:inherit;font-weight:600;text-align:center;text-decoration:none;margin:10px 0}
+input{width:100%;padding:14px;border:2px solid #1a5a66;border-radius:10px;font:inherit}#qr{background:#fff;padding:14px;border-radius:10px;display:none}#qr svg{display:block;width:100%;height:auto}#m{font-weight:600}</style></head><body>
+<h1>Relier le jukebox à l’Echo</h1><p>À faire une seule fois, sur le téléphone.</p>
+<h2>1. Créer le code</h2><a class="b" href="https://app.voicemonkey.io/tokens" target="_blank" rel="noopener">Ouvrir Voice Monkey</a>
+<ol><li>Écrivez <b>Jukebox</b> dans la case du nom.</li><li>Touchez <b>Create Token</b>.</li><li>Touchez l’icône <b>copier</b> à côté du code.</li><li>Revenez sur cette page.</li></ol>
+<h2>2. Coller le code ici</h2><p>Appuyez longuement dans la case, puis touchez <b>Coller</b>.</p>
+<input id="t" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Code Voice Monkey"><button id="go">Vérifier et créer le QR code</button><p id="m" role="status"></p><div id="qr"></div>
+<h2>3. Scanner avec l’iPad</h2><ol><li>Ouvrez <b>Appareil photo</b> et visez le QR code.</li><li>Touchez <b>Ouvrir dans Safari</b>, en haut.</li><li>Touchez <b>Partager</b>, puis <b>Sur l’écran d’accueil</b> et <b>Ajouter</b>.</li><li>Supprimez l’ancienne icône si vous en aviez une.</li></ol>
+<p>Ce QR code contient votre code secret : ne l’envoyez à personne. Il est fabriqué dans votre téléphone et n’est pas enregistré.</p>
+<script src="qrcode.js"></script><script>
+var $=function(i){return document.getElementById(i)};
+$('go').onclick=function(){var t=$('t').value.trim();$('qr').style.display='none';if(!t){$('m').textContent='Collez d’abord le code dans la case.';return}
+$('m').textContent='Vérification…';fetch('https://api-v3.voicemonkey.io/devices?token='+encodeURIComponent(t)).then(function(r){return r.json()}).then(function(d){
+if(!d.success){$('m').textContent='Ce code est refusé. Recopiez-le depuis Voice Monkey.';return}
+var l=d.data.filter(function(x){return x.capability==='routines'}).map(function(x){return x.name});
+$('m').textContent='Code accepté. '+(l.length?'Disques trouvés : '+l.join(', ')+'.':'Aucun disque créé pour l’instant.')+' Scannez ce QR code avec l’iPad :';
+var q=qrcode(0,'M');q.addData(new URL('./#vm='+encodeURIComponent(t),location.href).href);q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:16});$('qr').style.display='block'
+}).catch(function(){$('m').textContent='Pas de réponse. Vérifiez la connexion et réessayez.'})};
+</script></body></html>

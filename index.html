@@ -85,6 +85,7 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 .cell{position:relative;min-width:0}.cell .slv,.cell .rk{width:100%;display:block}.cell .rk{padding-right:48px}
 .hrt{position:absolute;top:0;right:24px;width:46px;height:46px;padding:0;background:none;font-size:25px;line-height:46px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .hrt.r{right:0;top:10px;color:#a98f5e;text-shadow:none}.hrt.y{color:#ff2f55;text-shadow:0 0 2px #fff,0 0 3px #fff}.hrt.r.y{color:#d8344b;text-shadow:none}
+.off{opacity:.42}.zap{position:absolute;left:6px;top:6px;height:26px;padding:0 9px;border-radius:13px;background:#ffd23f;color:#2a1015;font-size:13px;line-height:26px;pointer-events:none}.vm .tab{font-size:14px}
 #out h2{font-size:20px;margin:4px 0 12px}#out .grid+h2,#out .info+h2{margin-top:26px}
 .row{display:flex;flex-wrap:wrap;margin:0 0 10px;align-items:center}
 .chip{height:44px;padding:0 13px;margin:0 6px 6px 0;background:#ead6a6;font-size:15px}
@@ -118,7 +119,8 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 <div id="set">
 <label>Où jouer ? (vide : l’Echo le plus proche)<input id="room" placeholder="ex. : dans le salon, ou partout" autocomplete="off"></label>
 <label>Mot d’activation de vos Echo<input id="wake" autocomplete="off"></label>
-<button class="pill" type="button" id="test">Tester : demander l’heure</button></div>
+<label>Code Voice Monkey (envoi direct à l’Echo)<input id="vm" type="password" autocomplete="off" autocapitalize="off" autocorrect="off"></label>
+<button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="test">Tester : demander l’heure</button></div>
 <div id="tabs"></div><div id="out"></div>
 </div></div>
 <audio id="au" preload="none"></audio>
@@ -132,14 +134,16 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 function msg(t){$('msg').textContent=t}
 /* favoris : {n:nom, p:phrase} pour la musique, {n:nom, r:1, u:flux} pour une radio */
 var favs=load('favs',[]).map(function(x){return typeof x==='string'?{n:x}:x});
-var room=load('room',''),wake=load('wake','Alexa'),out=load('out','echo'),voice=null,current=null,now=null,tab=favs.length?0:1;
-var au=$('au');
+var room=load('room',''),wake=load('wake','Alexa'),vm=load('vm',''),vmList=load('vmlist',[]),out,voice=null,current=null,now=null,tab=favs.length?0:1;
+var au=$('au'),hm=/[#&]vm=([^&]+)/.exec(location.hash);
+if(hm){try{hm=decodeURIComponent(hm[1])}catch(e){hm=''}if(hm&&hm!==vm){vm=hm;vmList=[];save('vm',vm);save('vmlist',vmList)}}
+out=load('out',vm?'ipad':'echo');
 var groups=[
 ['Ambiances',[['Fête','de la musique pour faire la fête'],['Détente','de la musique relaxante'],['Dîner','de la musique pour le dîner'],['Romantique','de la musique romantique'],['Réveil en douceur','de la musique douce'],['Noël','des chansons de Noël']]],
 ['Époques',[['Années 60','les tubes des années 60'],['Années 70','les tubes des années 70'],['Années 80','les tubes des années 80'],['Années 90','les tubes des années 90'],['Années 2000','les tubes des années 2000'],['Du moment','les tubes du moment']]],
 ['Styles',[['Chanson française','de la chanson française'],['Rock','du rock'],['Jazz','du jazz'],['Disco','du disco'],['Classique','de la musique classique'],['Soul','de la soul'],['Reggae','du reggae'],['Électro','de la musique électro'],['Blues','du blues']]],
 ['Artistes',[['Édith Piaf'],['Johnny Hallyday'],['Jean-Jacques Goldman'],['Daft Punk'],['Queen'],['ABBA'],['The Beatles'],['Stevie Wonder'],['Céline Dion'],['Stromae'],['Charles Aznavour'],['Michael Jackson']]]];
-var TABS=['♥︎ Favoris','Ambiances','Époques','Styles','Artistes','Radios'],RADIO=5;
+var TABS=['♥︎ Favoris','Ambiances','Époques','Styles','Artistes','Radios','⚡︎ Direct'],RADIO=5,DIRECT_TAB=6;if(vm&&!favs.length)tab=DIRECT_TAB;
 var colors=['#d8344b','#1f7f8c','#e0691a','#6b3fa0','#2c7a43','#b32472','#22539c'];
 var controls=['Pause','Reprendre','Suivant','Son −','Son +','Stop'];
 var orders={'Pause':'mets en pause','Reprendre':'reprends la musique','Suivant':'chanson suivante','Son −':'baisse le son','Son +':'monte le son','Stop':'arrête la musique'};
@@ -162,7 +166,27 @@ function show(it){now=it;
  else{$('lab').textContent=it.n.length>24?it.n.slice(0,22)+'…':it.n;$('lab').style.background=colors[hash(it.n)%7]}
 }
 function hush(){au.pause();au.removeAttribute('src');au.load()}
-function music(n,p){hush();show({n:n,p:p});turn(true);draw();say('mets '+(p||n)+' sur Amazon Music')}
+/* envoi silencieux : Voice Monkey déclenche une routine Alexa */
+var ERR={INVALID_TOKEN:'Code Voice Monkey refusé : refaites le QR code',UNAUTHORIZED:'Code Voice Monkey refusé : refaites le QR code',DEVICE_NOT_FOUND:'Ce disque n’existe plus dans Voice Monkey',MONTHLY_QUOTA_EXCEEDED:'Limite gratuite du mois atteinte',THROTTLED:'Trop de demandes : attendez une minute',ALEXA_TRIGGER_FAILED:'Alexa n’a pas répondu : réessayez'};
+function vkey(s){return key(s).replace(/s/g,'')}
+function vfind(n){for(var i=0;i<vmList.length;i++)if(vkey(vmList[i].name)===vkey(n))return vmList[i];return null}
+function vcall(path,cb){
+ var x=new XMLHttpRequest();x.open('GET','https://api-v3.voicemonkey.io/'+path+(path.indexOf('?')<0?'?':'&')+'token='+encodeURIComponent(vm));x.timeout=15000;
+ x.onload=function(){var d={};try{d=JSON.parse(x.responseText)}catch(e){}
+  if(x.status===200&&d.success)cb(null,d.data);else cb(ERR[String(d.error||'').split(':')[0]]||'Voice Monkey ne répond pas ('+x.status+')')};
+ x.onerror=x.ontimeout=function(){cb('Pas de connexion : vérifiez le Wi-Fi')};x.send();
+}
+function vsync(){if(!vm)return;msg('Lecture de vos disques…');
+ vcall('devices',function(e,d){if(e){msg(e);return}
+  vmList=d.filter(function(x){return x.capability==='routines'}).map(function(x){return{id:x.id,name:x.name}});save('vmlist',vmList);draw();
+  msg(vmList.length?'Relié à l’Echo : '+vmList.length+' disque'+(vmList.length>1?'s':''):'Relié, mais aucun disque créé dans Voice Monkey')})}
+var last=0;
+function fire(d,label,after){var t=Date.now();if(t-last<2000)return false;last=t;msg('Envoi à l’Echo : '+label+'…');
+ vcall('trigger?device='+encodeURIComponent(d.id),function(e){msg(e||'Envoyé à l’Echo : '+label);after(!e)});return true}
+function music(n,p){
+ if(vm){var d=vfind(n);if(!d){msg(n+' : pas encore relié à l’Echo');return}
+  if(fire(d,n,function(ok){turn(ok)})){hush();show({n:n,p:p});turn(false);draw()}return}
+ hush();show({n:n,p:p});turn(true);draw();say('mets '+(p||n)+' sur Amazon Music')}
 
 /* radios */
 var KNOWN='France Inter,franceinfo,France Culture,France Musique,FIP,Mouv\',RTL,Europe 1,RMC,Sud Radio,NRJ,Skyrock,Fun Radio,RTL2,Nostalgie,Chérie FM,RFM,Europe 2,Rire et Chansons,Radio Classique,TSF Jazz,Radio Nova,Oüi FM,M Radio,Radio FG,RFI,Radio Notre-Dame,Latina Fiesta'.split(',');
@@ -258,6 +282,8 @@ function control(c){
   else if(c==='Reprendre')radio(now);
   else msg('Réglez le son avec les boutons de l’iPad');
   return}
+ if(vm){var d=vfind(c);
+  if(d)fire(d,c,function(ok){if(ok&&(c==='Pause'||c==='Stop'))turn(false)});else msg('Dites « '+wake+', '+orders[c]+' »');return}
  if(c==='Pause'||c==='Stop')turn(false);if(c==='Reprendre')turn(true);
  say(orders[c]);
 }
@@ -270,14 +296,16 @@ function cell(b,it){var d=el('div','cell'),y=find(it)>=0,h=btn(y?'♥︎':'♡�
  h.setAttribute('aria-label',(y?'Retirer des favoris : ':'Ajouter aux favoris : ')+it.n);d.appendChild(b);d.appendChild(h);return d}
 function sleeve(it){
  var h=hash(it.n),b=btn('','slv'+(now&&!now.r&&now.n===it.n?' cur':''),function(){music(it.n,it.p)});
- b.appendChild(el('span','vin'));var c=el('span','cov p'+h%5);c.style.backgroundColor=colors[h%7];c.appendChild(el("b",it.n.length>20?"lg":"",it.n));b.appendChild(c);return cell(b,it)}
+ b.appendChild(el('span','vin'));var c=el('span','cov p'+h%5);c.style.backgroundColor=colors[h%7];c.appendChild(el("b",it.n.length>20?"lg":"",it.n));b.appendChild(c);
+ if(vm){if(vfind(it.n))b.appendChild(el('span','zap','⚡︎ direct'));else b.className+=' off'}return cell(b,it)}
 function rkey(it){return cell(btn(it.n,'rk'+(now&&now.r&&now.n===it.n?' cur':''),function(){radio(it)}),it)}
 function chip(label,sel,fn){return btn(label,'chip'+(sel?' sel':''),fn)}
 function draw(){
  var o=$('out'),top=o.scrollTop,g=el('div','grid');
  $('tabs').innerHTML='';o.innerHTML='';
  $('q').placeholder=tab===RADIO?'Chercher une radio…':tab===0?'Titre et artiste à ajouter…':'Artiste, titre, style…';$('add').style.display=tab===RADIO?'none':'';$('go').textContent=tab===RADIO?'Chercher':'Jouer';
- TABS.forEach(function(x,i){$('tabs').appendChild(btn(x,'tab'+(i===tab?' sel':''),function(){tab=i;$('q').value='';if(i===RADIO)prime();draw();o.scrollTop=0}))});
+ $('tabs').className=vm?'vm':'';
+ (vm?[0,6,1,2,3,4,5]:[0,1,2,3,4,5]).forEach(function(i){$('tabs').appendChild(btn(TABS[i],'tab'+(i===tab?' sel':''),function(){tab=i;$('q').value='';if(i===DIRECT_TAB)vsync();if(i===RADIO)prime();draw();o.scrollTop=0}))});
  function where(){
    var w=el('div','row');w.appendChild(el('span','lbl','Écouter la radio sur'));
    [['echo','Echo (voix)'],['ipad','iPad (direct)']].forEach(function(x){w.appendChild(chip(x[1],out===x[0],function(){out=x[0];save('out',out);prime();draw()}))});o.appendChild(w)}
@@ -301,6 +329,10 @@ function draw(){
    else if(!R.items.length)o.appendChild(el('p','info','Aucune radio trouvée.'));
    else if(R.more){var m=el('p','foot');m.appendChild(btn('Voir plus de radios','pill dark',function(){fetchRadios(false)}));o.appendChild(m)}
   }
+ }else if(tab===DIRECT_TAB){
+  if(!vmList.length)o.appendChild(el('p','info','Vos disques créés dans Voice Monkey apparaîtront ici.'));
+  vmList.forEach(function(x){g.appendChild(sleeve({n:x.name}))});o.appendChild(g);
+  var a=el('p','foot');a.appendChild(btn('Actualiser la liste','pill dark',vsync));o.appendChild(a);
  }else{groups[tab-1][1].forEach(function(x,i){g.appendChild(sleeve({n:x[0],p:x[1]},i))});o.appendChild(g)}
  o.scrollTop=top;
 }
@@ -318,6 +350,8 @@ $('room').value=room;$('wake').value=wake;
 $('room').oninput=function(){room=this.value.trim();save('room',room)};
 $('wake').oninput=function(){wake=this.value.trim()||'Alexa';save('wake',wake)};
 $('test').onclick=function(){say('quelle heure est-il ?',true)};
-draw();if(out==='ipad')prime();
+$('vm').value=vm;
+$('vmok').onclick=function(){vm=$('vm').value.trim();save('vm',vm);vmList=[];save('vmlist',vmList);if(!vm&&tab===DIRECT_TAB)tab=1;draw();if(vm)vsync();else msg('Envoi direct coupé')};
+draw();if(out==='ipad')prime();vsync();
 })();
 </script></body></html>
