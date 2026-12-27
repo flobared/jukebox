@@ -116,14 +116,14 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 <label>Où jouer ? (vide : l’Echo le plus proche)<input id="room" placeholder="ex. : dans le salon, ou partout" autocomplete="off"></label>
 <label>Mot d’activation de vos Echo<input id="wake" autocomplete="off"></label>
 <label>Code Voice Monkey (envoi direct à l’Echo)<input id="vm" type="password" autocomplete="off" autocapitalize="off" autocorrect="off"></label>
-<button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="mode"></button> <button class="pill" type="button" id="test">Tester : demander l’heure</button><p id="ver" style="margin:10px 0 0;font-size:14px"></p></div>
+<button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="mode"></button> <button class="pill" type="button" id="test">Tester : demander l’heure</button><p id="ver" style="margin:14px 0 8px;font-size:17px;font-weight:700"></p><button class="pill" type="button" id="maj">Mettre à jour</button></div>
 <div id="tabs"></div><div id="out"></div>
 </div></div>
-<script src="catalogue.js?v=8"></script>
+<script src="catalogue.js?v=9"></script>
 <audio id="au" preload="none"></audio>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},VERSION=8;
+var $=function(i){return document.getElementById(i)},VERSION=9;
 function load(k,d){try{var v=JSON.parse(localStorage.getItem('jb_'+k));return v===null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem('jb_'+k,JSON.stringify(v))}catch(e){}}
 function btn(label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
@@ -336,8 +336,14 @@ $('vmok').onclick=function(){vm=$('vm').value.trim();save('vm',vm);vmList=[];sav
 draw();if(out==='ipad')prime();vsync();
 /* mise à jour automatique : l'iPad garde parfois l'ancienne page en mémoire */
 $('ver').textContent='Version '+VERSION;
-function update(){if(now)return;var x=new XMLHttpRequest();x.open('GET','version.txt?'+Date.now());
- x.onload=function(){var v=parseInt(x.responseText,10);if(x.status===200&&v>VERSION&&!now&&location.search!=='?v='+v)location.replace(location.pathname+'?v='+v+location.hash)};x.send()}
+/* l'heure dans l'adresse oblige l'iPad à recharger ; une seule tentative automatique par minute */
+function reload(v){location.replace(location.pathname+'?v='+v+'&t='+Date.now()+location.hash)}
+function update(byHand){if(now&&!byHand)return;var x=new XMLHttpRequest();x.open('GET','version.txt?'+Date.now());
+ x.onload=function(){var v=parseInt(x.responseText,10);if(x.status!==200||!v)return;
+  if(byHand){hush();reload(v);return}
+  if(v>VERSION&&!now&&Date.now()-load('maj',0)>60000){save('maj',Date.now());reload(v)}};
+ x.onerror=function(){if(byHand)msg('Pas de connexion : vérifiez le Wi-Fi')};x.send()}
+$('maj').onclick=function(){msg('Mise à jour…');update(true)};
 if(/^http/.test(location.protocol)){update();document.addEventListener('visibilitychange',function(){if(!document.hidden)update()})}
 })();
 </script></body></html>
