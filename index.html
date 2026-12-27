@@ -68,14 +68,14 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 /* pochettes 45 tours */
 .slv{height:150px;padding:0;background:none;position:relative;text-align:left}
 .slv:active{transform:scale(.97)}
-.vin{position:absolute;right:0;top:9px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#ffb01f 0 17%,transparent 18%),repeating-radial-gradient(circle,#17161a 0 2px,#333139 3px 4px);transition:transform .4s}
+.vin{position:absolute;right:0;top:9px;width:132px;height:132px;border-radius:50%;background:url(img/vin.png) 0 0/132px 132px no-repeat}
 .cov{position:absolute;left:0;top:0;bottom:0;right:24px;border-radius:4px;overflow:hidden;color:#fff;box-shadow:2px 2px 4px rgba(50,20,0,.4)}
 .cov b{position:absolute;left:0;right:0;bottom:0;padding:9px 10px;font-size:18px;line-height:1.12;background:#fff8e6;color:#2a1015;max-height:74px;overflow:hidden}.cov b.lg{font-size:15px}
-.p0{background-image:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,.28) 0 12deg,transparent 12deg 24deg)}
-.p1{background-image:repeating-radial-gradient(circle at 50% 38%,rgba(255,255,255,.3) 0 9px,transparent 9px 20px)}
-.p2{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 12px,transparent 12px 28px)}
-.p3{background-image:radial-gradient(circle,rgba(255,255,255,.4) 0 6px,transparent 7px);background-size:26px 26px}
-.p4{background-image:radial-gradient(circle at 50% 100%,#ffd23f 0 34%,rgba(255,255,255,.35) 35% 50%,transparent 51%)}
+.p0{background-image:url(img/p0.png);background-size:100% 150px;background-repeat:no-repeat}
+.p1{background-image:url(img/p1.png);background-size:100% 150px;background-repeat:no-repeat}
+.p2{background-image:url(img/p2.png);background-size:100% 150px;background-repeat:no-repeat}
+.p3{background-image:url(img/p3.png);background-size:100% 150px;background-repeat:no-repeat}
+.p4{background-image:url(img/p4.png);background-size:100% 150px;background-repeat:no-repeat}
 .cur .cov{box-shadow:0 0 0 4px #ff6a2b}.cur .vin{transform:translateX(8px)}
 /* touches radio */
 .rk{height:70px;padding:0 12px 0 22px;background:linear-gradient(#fffdf6,#ecdcb8);border-bottom:4px solid #b79c68;text-align:left;font-size:16px;line-height:1.15;position:relative;overflow:hidden}
@@ -88,7 +88,7 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 .off{opacity:.42}.zap{position:absolute;left:6px;top:6px;height:26px;padding:0 9px;border-radius:13px;background:#ffd23f;color:#2a1015;font-size:13px;line-height:26px;pointer-events:none}.vm .tab{font-size:14px}
 #out h2{font-size:20px;margin:4px 0 12px}#out .grid+h2,#out .info+h2{margin-top:26px}
 .row{display:flex;flex-wrap:wrap;margin:0 0 10px;align-items:center}
-.chip{height:44px;padding:0 13px;margin:0 6px 6px 0;background:#ead6a6;font-size:15px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:6px}.chip{height:42px;padding:0 3px;margin:0;background:#ead6a6;font-size:14px;line-height:1.1;overflow:hidden}
 .chip.sel{background:#1a5a66;color:#fff}
 .lbl{margin:0 10px 6px 0}
 .info{font-size:16px;line-height:1.45;margin:12px 4px}
@@ -123,11 +123,11 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 <button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="mode"></button> <button class="pill" type="button" id="test">Tester : demander l’heure</button><p id="ver" style="margin:10px 0 0;font-size:14px"></p></div>
 <div id="tabs"></div><div id="out"></div>
 </div></div>
-<script src="catalogue.js?v=6"></script>
+<script src="catalogue.js?v=7"></script>
 <audio id="au" preload="none"></audio>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},VERSION=6;
+var $=function(i){return document.getElementById(i)},VERSION=7;
 function load(k,d){try{var v=JSON.parse(localStorage.getItem('jb_'+k));return v===null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem('jb_'+k,JSON.stringify(v))}catch(e){}}
 function btn(label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
@@ -197,7 +197,7 @@ function music(n,p){
 var KNOWN=CATALOGUE.lists[0][1];
 var DIRECT=CATALOGUE.direct;
 /* liste fixe {list}, famille cherchée par nom {q}, ou style {tag} */
-var CHIPS=CATALOGUE.lists.map(function(x){return{l:x[0],list:x[1]}}).concat([{l:'Toutes',tag:''},{l:'NRJ',q:'nrj'},{l:'Nostalgie',q:'nostalgie'},{l:'Chérie FM',q:'chérie'},{l:'RFM',q:'rfm'},{l:'Skyrock',q:'skyrock'},{l:'OUI FM',q:'oui fm'},{l:'Nova',q:'nova'},{l:'Hotmix',q:'hotmix'},{l:'Générations',q:'générations'},{l:'Info',tag:'news'},{l:'Hits',tag:'pop'},{l:'Rock',tag:'rock'},{l:'Jazz',tag:'jazz'},{l:'Classique',tag:'classical'},{l:'Électro',tag:'electronic'}]);
+var CHIPS=CATALOGUE.lists.map(function(x){return{l:x[0],list:x[1]}}).concat([{l:'Toutes',tag:''},{l:'NRJ',q:'nrj'},{l:'Nostalgie',q:'nostalgie'},{l:'Chérie FM',q:'chérie'},{l:'RFM',q:'rfm'},{l:'Skyrock',q:'skyrock'},{l:'OUI FM',q:'oui fm'},{l:'Nova',q:'nova'},{l:'Hotmix',q:'hotmix'},{l:'Générations',q:'générations'},{l:'Fun Radio',q:'fun radio'},{l:'Info',tag:'news'}]);
 var HOSTS=['de1','fi1','all'],host=0,PAGE=90;
 var R={chip:0,name:'',items:[],off:0,busy:false,err:false,more:false,ticket:0},streams=load('streams',{});
 function key(s){s=s.toLowerCase();if(s.normalize)s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return s.replace(/[^a-z0-9]/g,'')}
@@ -332,6 +332,7 @@ $('mode').onclick=function(){out=out==='ipad'?'echo':'ipad';save('mode',out);mod
 $('test').onclick=function(){say('quelle heure est-il ?',true)};
 $('vm').value=vm;
 $('vmok').onclick=function(){vm=$('vm').value.trim();save('vm',vm);vmList=[];save('vmlist',vmList);if(!vm&&tab===DIRECT_TAB)tab=1;draw();if(vm)vsync();else msg('Envoi direct coupé')};
+['p0','p1','p2','p3','p4','vin'].forEach(function(n){new Image().src='img/'+n+'.png'});
 draw();if(out==='ipad')prime();vsync();
 /* mise à jour automatique : l'iPad garde parfois l'ancienne page en mémoire */
 $('ver').textContent='Version '+VERSION;
