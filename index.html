@@ -120,13 +120,13 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 <label>Où jouer ? (vide : l’Echo le plus proche)<input id="room" placeholder="ex. : dans le salon, ou partout" autocomplete="off"></label>
 <label>Mot d’activation de vos Echo<input id="wake" autocomplete="off"></label>
 <label>Code Voice Monkey (envoi direct à l’Echo)<input id="vm" type="password" autocomplete="off" autocapitalize="off" autocorrect="off"></label>
-<button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="mode"></button> <button class="pill" type="button" id="test">Tester : demander l’heure</button></div>
+<button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="mode"></button> <button class="pill" type="button" id="test">Tester : demander l’heure</button><p id="ver" style="margin:10px 0 0;font-size:14px"></p></div>
 <div id="tabs"></div><div id="out"></div>
 </div></div>
 <audio id="au" preload="none"></audio>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)};
+var $=function(i){return document.getElementById(i)},VERSION=5;
 function load(k,d){try{var v=JSON.parse(localStorage.getItem('jb_'+k));return v===null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem('jb_'+k,JSON.stringify(v))}catch(e){}}
 function btn(label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
@@ -391,5 +391,10 @@ $('test').onclick=function(){say('quelle heure est-il ?',true)};
 $('vm').value=vm;
 $('vmok').onclick=function(){vm=$('vm').value.trim();save('vm',vm);vmList=[];save('vmlist',vmList);if(!vm&&tab===DIRECT_TAB)tab=1;draw();if(vm)vsync();else msg('Envoi direct coupé')};
 draw();if(out==='ipad')prime();vsync();
+/* mise à jour automatique : l'iPad garde parfois l'ancienne page en mémoire */
+$('ver').textContent='Version '+VERSION;
+function update(){if(now)return;var x=new XMLHttpRequest();x.open('GET','version.txt?'+Date.now());
+ x.onload=function(){var v=parseInt(x.responseText,10);if(x.status===200&&v>VERSION&&!now&&location.search!=='?v='+v)location.replace(location.pathname+'?v='+v+location.hash)};x.send()}
+if(/^http/.test(location.protocol)){update();document.addEventListener('visibilitychange',function(){if(!document.hidden)update()})}
 })();
 </script></body></html>
