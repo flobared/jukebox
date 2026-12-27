@@ -120,7 +120,7 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 <label>Où jouer ? (vide : l’Echo le plus proche)<input id="room" placeholder="ex. : dans le salon, ou partout" autocomplete="off"></label>
 <label>Mot d’activation de vos Echo<input id="wake" autocomplete="off"></label>
 <label>Code Voice Monkey (envoi direct à l’Echo)<input id="vm" type="password" autocomplete="off" autocapitalize="off" autocorrect="off"></label>
-<button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="test">Tester : demander l’heure</button></div>
+<button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="mode"></button> <button class="pill" type="button" id="test">Tester : demander l’heure</button></div>
 <div id="tabs"></div><div id="out"></div>
 </div></div>
 <audio id="au" preload="none"></audio>
@@ -137,7 +137,7 @@ var favs=load('favs',[]).map(function(x){return typeof x==='string'?{n:x}:x});
 var room=load('room',''),wake=load('wake','Alexa'),vm=load('vm',''),vmList=load('vmlist',[]),out,voice=null,current=null,now=null,tab=favs.length?0:1;
 var au=$('au'),hm=/[#&]vm=([^&]+)/.exec(location.hash);
 if(hm){try{hm=decodeURIComponent(hm[1])}catch(e){hm=''}if(hm&&hm!==vm){vm=hm;vmList=[];save('vm',vm);save('vmlist',vmList)}}
-out=load('out',vm?'ipad':'echo');
+out=load('mode','ipad');
 var groups=[
 ['Ambiances',[['Fête','de la musique pour faire la fête'],['Détente','de la musique relaxante'],['Dîner','de la musique pour le dîner'],['Romantique','de la musique romantique'],['Réveil en douceur','de la musique douce'],['Noël','des chansons de Noël']]],
 ['Époques',[['Années 60','les tubes des années 60'],['Années 70','les tubes des années 70'],['Années 80','les tubes des années 80'],['Années 90','les tubes des années 90'],['Années 2000','les tubes des années 2000'],['Du moment','les tubes du moment']]],
@@ -162,7 +162,7 @@ function say(cmd,plain){
 /* meuble */
 function turn(on){$('cab').className=(on?'on ':'')+(now&&now.r?'radio':'')}
 function show(it){now=it;
- if(it.r){$('sta').textContent=it.n;$('via').textContent=it.direct?'En direct sur l’iPad':'Demandée à Alexa';$('needle').style.transform='translateX('+(20+hash(it.n)%225)+'px)'}
+ if(it.r){$('sta').textContent=it.n;$('via').textContent=it.direct?'En direct':'Demandée à Alexa';$('needle').style.transform='translateX('+(20+hash(it.n)%225)+'px)'}
  else{$('lab').textContent=it.n.length>24?it.n.slice(0,22)+'…':it.n;$('lab').style.background=colors[hash(it.n)%7]}
 }
 function hush(){au.pause();au.removeAttribute('src');au.load()}
@@ -346,19 +346,15 @@ function draw(){
  $('q').placeholder=tab===RADIO?'Chercher une radio…':tab===0?'Titre et artiste à ajouter…':'Artiste, titre, style…';$('add').style.display=tab===RADIO?'none':'';$('go').textContent=tab===RADIO?'Chercher':'Jouer';
  $('tabs').className=vm?'vm':'';
  (vm?[0,6,1,2,3,4,5]:[0,1,2,3,4,5]).forEach(function(i){$('tabs').appendChild(btn(TABS[i],'tab'+(i===tab?' sel':''),function(){tab=i;$('q').value='';if(i===DIRECT_TAB)vsync();if(i===RADIO)prime();draw();o.scrollTop=0}))});
- function where(){
-   var w=el('div','row');w.appendChild(el('span','lbl','Écouter sur'));
-   [['echo','Echo (voix)'],['ipad','iPad (direct)']].forEach(function(x){w.appendChild(chip(x[1],out===x[0],function(){out=x[0];save('out',out);prime();draw()}))});o.appendChild(w)}
  if(tab===0){
   var songs=favs.filter(function(f){return !f.r}),rads=favs.filter(function(f){return f.r});
   o.appendChild(el('h2','','Mes chansons et musiques'));
   if(songs.length){songs.forEach(function(f){g.appendChild(sleeve(f))});o.appendChild(g)}
   else o.appendChild(el('p','info','Écrivez un titre et son artiste en haut, puis touchez « ♥︎ Ajouter ». Ou touchez le cœur d’un disque.'));
   o.appendChild(el('h2','','Mes radios'));
-  if(rads.length){where();var g2=el('div','grid');rads.forEach(function(f){g2.appendChild(rkey(f))});o.appendChild(g2)}
+  if(rads.length){var g2=el('div','grid');rads.forEach(function(f){g2.appendChild(rkey(f))});o.appendChild(g2)}
   else{o.appendChild(el('p','info','Touchez le cœur d’une radio pour la ranger ici.'));o.appendChild(btn('Voir les radios','pill dark',function(){tab=RADIO;prime();draw();o.scrollTop=0}))}
  }else if(tab===RADIO){
-  where();
   var r=el('div','row');CHIPS.forEach(function(c,i){r.appendChild(chip(c[0],i===R.chip&&!R.name,function(){R.chip=i;R.name='';$('q').value='';if(c[1]===null){R.ticket++;R.busy=false;draw()}else fetchRadios(true)}))});o.appendChild(r);
   var preset=CHIPS[R.chip][1]===null&&!R.name;
   if(R.name)o.appendChild(el('p','info','Résultats pour « '+R.name+' »'));
@@ -389,6 +385,8 @@ $('gear').onclick=function(){var s=$('set').style;s.display=s.display==='block'?
 $('room').value=room;$('wake').value=wake;
 $('room').oninput=function(){room=this.value.trim();save('room',room)};
 $('wake').oninput=function(){wake=this.value.trim()||'Alexa';save('wake',wake)};
+function modeText(){$('mode').textContent=out==='ipad'?'Son : direct (Bluetooth)':'Son : l’iPad parle à Alexa'}
+$('mode').onclick=function(){out=out==='ipad'?'echo':'ipad';save('mode',out);modeText();prime();draw()};modeText();
 $('test').onclick=function(){say('quelle heure est-il ?',true)};
 $('vm').value=vm;
 $('vmok').onclick=function(){vm=$('vm').value.trim();save('vm',vm);vmList=[];save('vmlist',vmList);if(!vm&&tab===DIRECT_TAB)tab=1;draw();if(vm)vsync();else msg('Envoi direct coupé')};
