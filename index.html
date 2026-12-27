@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Jukebox</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Jukebox">
+<link rel="apple-touch-icon" href="icone.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#0d2b33;background-image:radial-gradient(circle at 22% 45%,#1f6470,#0d2b33 62%);color:#fff4dc;font:17px Futura,"Avenir Next",Helvetica,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit;border:0;border-radius:8px;margin:0;touch-action:manipulation}
+button{cursor:pointer}
+#app{display:flex;height:100%;padding:14px}
+/* meuble */
+#cab{flex:none;width:410px;padding:8px;border-radius:205px 205px 20px 20px;background:linear-gradient(100deg,#8d8f94,#f4f4f2 22%,#96989c 45%,#fbfbf8 70%,#7f8186)}
+.neon{height:100%;padding:17px;border-radius:197px 197px 14px 14px;position:relative;overflow:hidden;background:linear-gradient(#ff3d6e,#ff9d1f 40%,#ffe066 62%,#ff6a2b)}
+.neon2{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(#ffd23f,#35d0a5 35%,#2aa7ff 65%,#ff4fa0);opacity:0}
+.on .neon2{animation:glow 6s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:1}}
+.b{position:absolute;bottom:-12px;width:9px;height:9px;border-radius:50%;background:#fffbe0;opacity:.85;animation:up 8s linear infinite}
+@keyframes up{to{transform:translateY(-820px)}}
+.wood{height:100%;padding:8px;border-radius:180px 180px 8px 8px;background:linear-gradient(90deg,#5b2411,#a34f22 30%,#7a3316 60%,#4a1b0c);position:relative}
+.in{height:100%;border-radius:172px 172px 4px 4px;background:#150d12;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:18px 14px 12px}
+#sign{font:bold 44px "Snell Roundhand","SnellRoundhand-Bold",cursive;color:#ffe9a8;text-shadow:0 0 4px #ff9d2e,0 0 16px #ff3d6e;line-height:1.1;margin:0;text-align:center}
+#deck{position:relative;width:226px;height:226px;margin:4px auto 0}
+#disc,#shine{width:226px;height:226px;border-radius:50%}
+#disc{background:repeating-radial-gradient(circle,#17161a 0 2px,#2b2a30 3px 4px);animation:spin 3s linear infinite;animation-play-state:paused;position:relative;border:2px solid #3b3a40}
+.on #disc{animation-play-state:running}
+@keyframes spin{to{transform:rotate(360deg)}}
+#shine{position:absolute;top:0;left:0;background:linear-gradient(125deg,transparent 32%,rgba(255,255,255,.17) 44%,transparent 54%);pointer-events:none}
+#lab{position:absolute;top:66px;left:66px;width:90px;height:90px;border-radius:50%;background:#d8344b;color:#fff;font-size:13px;line-height:1.1;text-align:center;padding:12px 8px 0;overflow:hidden}
+#lab:after{content:"";position:absolute;top:40px;left:40px;width:10px;height:10px;border-radius:50%;background:#150d12}
+#arm{position:absolute;top:2px;right:-10px;width:8px;height:126px;border-radius:4px;background:linear-gradient(90deg,#9a9ca0,#fff,#8b8d91);transform-origin:4px 8px;transform:rotate(-4deg);transition:transform .7s}
+#arm:after{content:"";position:absolute;bottom:-6px;left:-4px;width:16px;height:24px;border-radius:3px;background:#e9e9e6}
+.on #arm{transform:rotate(27deg)}
+/* cadran radio */
+#dial{display:none;position:relative;width:280px;height:226px;margin:4px auto 0;border-radius:14px;background:radial-gradient(circle at 50% 30%,#ffe9a6,#e8a63a);color:#3b1c0a;overflow:hidden;border:5px solid #c9b48a;text-align:center}
+.radio #deck{display:none}.radio #dial{display:block}
+#scale{position:absolute;top:22px;left:14px;right:14px;height:34px;background:repeating-linear-gradient(90deg,#3b1c0a 0 2px,transparent 2px 12px)}
+#nums{position:absolute;top:62px;left:10px;right:10px;display:flex;justify-content:space-between;font-size:14px}
+#needle{position:absolute;top:12px;left:0;width:4px;height:78px;background:#c4122f;transition:transform 1.1s;transform:translateX(20px)}
+#sta{position:absolute;top:100px;left:10px;right:10px;font-size:25px;line-height:1.15;max-height:58px;overflow:hidden}
+#via{position:absolute;bottom:14px;left:8px;right:8px;font-size:14px}
+#eq{display:flex;align-items:flex-end;justify-content:center;height:34px;margin:4px 0;overflow:hidden}
+#eq span{width:11px;height:34px;margin:0 3px;background:linear-gradient(#ff3d6e,#ffd23f 45%,#35d0a5);transform:scaleY(.08);transform-origin:bottom}
+.on #eq span{animation:eq .9s ease-in-out infinite alternate}
+@keyframes eq{0%{transform:scaleY(.15)}40%{transform:scaleY(.8)}70%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
+#cmd{width:100%}
+#msg{height:42px;line-height:1.35;overflow:hidden;font-size:15px;text-align:center;margin-bottom:6px;color:#ffd98c}
+#ctl{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:8px}
+#ctl button{height:48px;font-size:15px;color:#2a1015;background:linear-gradient(#fffdf4,#d9cfb8);border-bottom:4px solid #94866a;padding:0}
+#keep{width:100%;height:44px;margin-top:8px;background:#d8344b;color:#fff}
+#ctl button:active,.pill:active,#keep:active{transform:translateY(2px)}
+/* catalogue */
+#side{flex:1;min-width:0;display:flex;flex-direction:column;margin-left:16px}
+form{display:flex;flex:none}
+input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min-width:0;-webkit-appearance:none;-webkit-user-select:text;user-select:text}
+.pill{flex:none;height:48px;padding:0 15px;margin-left:8px;background:#ffb01f;color:#2a1015}
+.dark{background:#154852;color:#fff4dc}
+#tabs{display:flex;flex:none;margin:12px 0 0}
+.tab{flex:1;height:48px;padding:0 2px;font-size:15px;background:#154852;border-radius:8px 8px 0 0;margin-right:4px}
+.tab:last-child{margin-right:0}
+.tab.sel{background:#fff1d0;color:#2a1015}
+#out{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff1d0;color:#2a1015;border-radius:0 0 10px 10px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:16px 12px}
+/* pochettes 45 tours */
+.slv{height:150px;padding:0;background:none;position:relative;text-align:left}
+.slv:active{transform:scale(.97)}
+.vin{position:absolute;right:0;top:9px;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#ffb01f 0 17%,transparent 18%),repeating-radial-gradient(circle,#17161a 0 2px,#333139 3px 4px);transition:transform .4s}
+.cov{position:absolute;left:0;top:0;bottom:0;right:24px;border-radius:4px;overflow:hidden;color:#fff;box-shadow:2px 2px 4px rgba(50,20,0,.4)}
+.cov b{position:absolute;left:0;right:0;bottom:0;padding:9px 10px;font-size:18px;line-height:1.12;background:#fff8e6;color:#2a1015;max-height:74px;overflow:hidden}.cov b.lg{font-size:15px}
+.p0{background-image:repeating-conic-gradient(from 0deg at 50% 38%,rgba(255,255,255,.28) 0 12deg,transparent 12deg 24deg)}
+.p1{background-image:repeating-radial-gradient(circle at 50% 38%,rgba(255,255,255,.3) 0 9px,transparent 9px 20px)}
+.p2{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 12px,transparent 12px 28px)}
+.p3{background-image:radial-gradient(circle,rgba(255,255,255,.4) 0 6px,transparent 7px);background-size:26px 26px}
+.p4{background-image:radial-gradient(circle at 50% 100%,#ffd23f 0 34%,rgba(255,255,255,.35) 35% 50%,transparent 51%)}
+.cur .cov{box-shadow:0 0 0 4px #ff6a2b}.cur .vin{transform:translateX(8px)}
+/* touches radio */
+.rk{height:70px;padding:0 12px 0 22px;background:linear-gradient(#fffdf6,#ecdcb8);border-bottom:4px solid #b79c68;text-align:left;font-size:16px;line-height:1.15;position:relative;overflow:hidden}
+.rk:before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:#1f7f8c}
+.rk.cur{background:#ffcf5c}.rk.cur:before{background:#d8344b}
+.rk:active{transform:translateY(2px)}
+.cell{position:relative;min-width:0}.cell .slv,.cell .rk{width:100%;display:block}.cell .rk{padding-right:48px}
+.hrt{position:absolute;top:0;right:24px;width:46px;height:46px;padding:0;background:none;font-size:25px;line-height:46px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+.hrt.r{right:0;top:10px;color:#a98f5e;text-shadow:none}.hrt.y{color:#ff2f55;text-shadow:0 0 2px #fff,0 0 3px #fff}.hrt.r.y{color:#d8344b;text-shadow:none}
+#out h2{font-size:20px;margin:4px 0 12px}#out .grid+h2,#out .info+h2{margin-top:26px}
+.row{display:flex;flex-wrap:wrap;margin:0 0 10px;align-items:center}
+.chip{height:44px;padding:0 13px;margin:0 6px 6px 0;background:#ead6a6;font-size:15px}
+.chip.sel{background:#1a5a66;color:#fff}
+.lbl{margin:0 10px 6px 0}
+.info{font-size:16px;line-height:1.45;margin:12px 4px}
+.foot{margin:16px 0 4px}.foot .pill{margin:0}
+#set{display:none;flex:none;background:#154852;border-radius:10px;padding:14px;margin-top:12px}
+#set label{display:block;margin-bottom:10px}#set .pill{margin:0}
+@media (orientation:portrait){
+#app{flex-direction:column}
+#cab{width:100%;height:408px;border-radius:190px 190px 20px 20px}
+.neon{border-radius:182px 182px 14px 14px}.wood{border-radius:165px 165px 8px 8px}
+.in{border-radius:157px 157px 4px 4px;flex-direction:row;padding:10px 24px 12px 40px}
+.radio .in{padding-left:28px}
+#cmd{margin-left:36px;padding-top:26px}
+#side{margin:14px 0 0}}
+@media (max-height:710px) and (orientation:landscape){.in{padding-top:8px}#sign{font-size:34px}#app{padding:8px}#ctl button{height:44px}#keep{height:40px}#eq{height:24px;margin:2px 0}#deck,#dial{margin-top:0}}
+@media (prefers-reduced-motion:reduce){#disc,.b,.on .neon2,.on #eq span{animation:none}}
+</style></head><body>
+<div id="app">
+<div id="cab"><div class="neon"><div class="neon2"></div><span class="b" style="left:4px"></span><span class="b" style="left:3px;animation-delay:-4s"></span><span class="b" style="right:4px;animation-delay:-2s"></span><span class="b" style="right:3px;animation-delay:-6s"></span>
+<div class="wood"><div class="in">
+<div><h1 id="sign">Jukebox</h1>
+<div id="deck"><div id="disc"><div id="lab"></div></div><div id="shine"></div><div id="arm"></div></div>
+<div id="dial"><div id="scale"></div><div id="nums"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div><div id="needle"></div><div id="sta"></div><div id="via"></div></div></div>
+<div id="cmd"><div id="eq"></div><div id="msg">Choisissez un disque ou une radio</div><div id="ctl"></div><button id="keep" type="button">♥︎ Garder en favori</button></div>
+</div></div></div></div>
+<div id="side">
+<form id="f"><input id="q" autocomplete="off"><button class="pill" type="submit" id="go">Jouer</button><button class="pill" type="button" id="add" style="background:#d8344b;color:#fff">♥︎ Ajouter</button><button class="pill dark" type="button" id="gear">Réglages</button></form>
+<div id="set">
+<label>Où jouer ? (vide : l’Echo le plus proche)<input id="room" placeholder="ex. : dans le salon, ou partout" autocomplete="off"></label>
+<label>Mot d’activation de vos Echo<input id="wake" autocomplete="off"></label>
+<button class="pill" type="button" id="test">Tester : demander l’heure</button></div>
+<div id="tabs"></div><div id="out"></div>
+</div></div>
+<audio id="au" preload="none"></audio>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function load(k,d){try{var v=JSON.parse(localStorage.getItem('jb_'+k));return v===null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem('jb_'+k,JSON.stringify(v))}catch(e){}}
+function btn(label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function msg(t){$('msg').textContent=t}
+/* favoris : {n:nom, p:phrase} pour la musique, {n:nom, r:1, u:flux} pour une radio */
+var favs=load('favs',[]).map(function(x){return typeof x==='string'?{n:x}:x});
+var room=load('room',''),wake=load('wake','Alexa'),out=load('out','echo'),voice=null,current=null,now=null,tab=favs.length?0:1;
+var au=$('au');
+var groups=[
+['Ambiances',[['Fête','de la musique pour faire la fête'],['Détente','de la musique relaxante'],['Dîner','de la musique pour le dîner'],['Romantique','de la musique romantique'],['Réveil en douceur','de la musique douce'],['Noël','des chansons de Noël']]],
+['Époques',[['Années 60','les tubes des années 60'],['Années 70','les tubes des années 70'],['Années 80','les tubes des années 80'],['Années 90','les tubes des années 90'],['Années 2000','les tubes des années 2000'],['Du moment','les tubes du moment']]],
+['Styles',[['Chanson française','de la chanson française'],['Rock','du rock'],['Jazz','du jazz'],['Disco','du disco'],['Classique','de la musique classique'],['Soul','de la soul'],['Reggae','du reggae'],['Électro','de la musique électro'],['Blues','du blues']]],
+['Artistes',[['Édith Piaf'],['Johnny Hallyday'],['Jean-Jacques Goldman'],['Daft Punk'],['Queen'],['ABBA'],['The Beatles'],['Stevie Wonder'],['Céline Dion'],['Stromae'],['Charles Aznavour'],['Michael Jackson']]]];
+var TABS=['♥︎ Favoris','Ambiances','Époques','Styles','Artistes','Radios'],RADIO=5;
+var colors=['#d8344b','#1f7f8c','#e0691a','#6b3fa0','#2c7a43','#b32472','#22539c'];
+var controls=['Pause','Reprendre','Suivant','Son −','Son +','Stop'];
+var orders={'Pause':'mets en pause','Reprendre':'reprends la musique','Suivant':'chanson suivante','Son −':'baisse le son','Son +':'monte le son','Stop':'arrête la musique'};
+function hash(s){var h=7,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%99991;return h}
+
+/* voix vers Alexa */
+function pick(){var v=speechSynthesis.getVoices(),i;for(i=0;i<v.length;i++)if(/^fr[-_]FR/i.test(v[i].lang)){voice=v[i];return}}
+if(window.speechSynthesis){pick();speechSynthesis.onvoiceschanged=pick}
+function say(cmd,plain){
+ var t=wake+', '+cmd+(room&&!plain?' '+room:'');msg('« '+t+' »');
+ if(!window.speechSynthesis){msg('La synthèse vocale est absente de ce navigateur');return}
+ speechSynthesis.cancel();
+ current=new SpeechSynthesisUtterance(t);current.lang='fr-FR';current.rate=.95;current.volume=1;if(voice)current.voice=voice;
+ speechSynthesis.speak(current);
+}
+/* meuble */
+function turn(on){$('cab').className=(on?'on ':'')+(now&&now.r?'radio':'')}
+function show(it){now=it;
+ if(it.r){$('sta').textContent=it.n;$('via').textContent=it.direct?'En direct sur l’iPad':'Demandée à Alexa';$('needle').style.transform='translateX('+(20+hash(it.n)%225)+'px)'}
+ else{$('lab').textContent=it.n.length>24?it.n.slice(0,22)+'…':it.n;$('lab').style.background=colors[hash(it.n)%7]}
+}
+function hush(){au.pause();au.removeAttribute('src');au.load()}
+function music(n,p){hush();show({n:n,p:p});turn(true);draw();say('mets '+(p||n)+' sur Amazon Music')}
+
+/* radios */
+var KNOWN='France Inter,franceinfo,France Culture,France Musique,FIP,Mouv\',RTL,Europe 1,RMC,Sud Radio,NRJ,Skyrock,Fun Radio,RTL2,Nostalgie,Chérie FM,RFM,Europe 2,Rire et Chansons,Radio Classique,TSF Jazz,Radio Nova,Oüi FM,M Radio,Radio FG,RFI,Radio Notre-Dame,Latina Fiesta'.split(',');
+var DIRECT={
+ "France Inter": "https://icecast.radiofrance.fr/franceinter-midfi.mp3",
+ "franceinfo": "https://icecast.radiofrance.fr/franceinfo-midfi.mp3",
+ "France Culture": "https://icecast.radiofrance.fr/franceculture-midfi.mp3",
+ "France Musique": "https://icecast.radiofrance.fr/francemusique-midfi.mp3",
+ "FIP": "https://icecast.radiofrance.fr/fip-midfi.mp3",
+ "Mouv'": "https://icecast.radiofrance.fr/mouv-midfi.mp3",
+ "RTL": "https://live.m6radio.quortex.io/webM89Hc99XApzgfhXNX8ASN5/grouprtl/national/short/audio-64000/index.m3u8",
+ "Europe 1": "https://europe1.lmn.fm/europe1.mp3",
+ "RMC": "https://hls-rmc.nextradiotv.com/no_ssai/128k/media.m3u8",
+ "Sud Radio": "https://ice.creacast.com/sudradio_aac",
+ "NRJ": "https://scdn.nrjaudio.fm/adwz2/fr/30001/mp3_128.mp3",
+ "Skyrock": "https://icecast.skyrock.net/s/natio_mp3_128k",
+ "Fun Radio": "https://live.m6radio.quortex.io/webpHJPXnXrN7B6J7Q8mcqmxP/groupfun/national/long/index.m3u8",
+ "RTL2": "https://icecast.rtl.fr/rtl2-1-44-128?listen=webGJmqBU59boQ7rZDjrGO5e4",
+ "Nostalgie": "https://streaming.nrjaudio.fm/oug7girb92oc?origine=fluxradios",
+ "Chérie FM": "https://cdnradio.streamakaci.com/cheriefm1.mp3",
+ "RFM": "https://rfm.lmn.fm/rfm.mp3",
+ "Europe 2": "https://europe2.lmn.fm/europe2-85000/playlist.m3u8",
+ "Rire et Chansons": "https://streaming.nrjaudio.fm/ou8o8xgk7oiu",
+ "Radio Classique": "https://radioclassique.ice.infomaniak.ch/radioclassique-high.mp3",
+ "TSF Jazz": "https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3",
+ "Radio Nova": "https://novazz.ice.infomaniak.ch/novazz-128.mp3",
+ "Oüi FM": "https://ouifm.ice.infomaniak.ch/ouifm-high.mp3",
+ "M Radio": "https://mfm.ice.infomaniak.ch/mradio-ile-de-france.aac?aw_0_1st.playerId=mradio_web",
+ "Radio FG": "https://radiofg.impek.com/fg",
+ "RFI": "https://rfiafrique64k.ice.infomaniak.ch/rfimonde-64.mp3",
+ "Radio Notre-Dame": "https://windu.radionotredame.net/RadioNotreDame-Fm.mp3",
+ "Latina Fiesta": "https://latinafiesta.ice.infomaniak.ch/latinafiesta.mp3"
+};
+var CHIPS=[['Incontournables',null],['Toutes',''],['Info','news'],['Hits','pop'],['Rock','rock'],['Jazz','jazz'],['Classique','classical'],['Électro','electronic']];
+var HOSTS=['de1','fi1','all'],host=0,PAGE=90;
+var R={chip:0,name:'',items:[],off:0,busy:false,err:false,more:false,ticket:0},streams=load('streams',{});
+function key(s){s=s.toLowerCase();if(s.normalize)s=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');return s.replace(/[^a-z0-9]/g,'')}
+function clean(s){s=s.replace(/[\ud800-\udfff\ufe0f]/g,'');return s.replace(/\s*[\(\[].*?[\)\]]/g,'').replace(/\s+/g,' ').trim()||s.trim()}
+function api(path,cb,tries){
+ tries=tries||0;var x=new XMLHttpRequest(),done=false;
+ function fail(){if(done)return;done=true;if(tries<HOSTS.length-1){host=(host+1)%HOSTS.length;api(path,cb,tries+1)}else cb(null)}
+ x.open('GET','https://'+HOSTS[host]+'.api.radio-browser.info/json/'+path);x.timeout=9000;
+ x.onload=function(){if(done)return;var d;try{d=JSON.parse(x.responseText)}catch(e){}if(x.status!==200||!d){fail();return}done=true;cb(d)};
+ x.onerror=x.ontimeout=fail;x.send();
+}
+function stream(s){var u=s.url_resolved||s.url||'';return /^https:/.test(u)&&s.codec!=='OGG'?u:''}
+function fetchRadios(reset){
+ if(reset){R.items=[];R.off=0}
+ var t=++R.ticket,c=CHIPS[R.chip];R.busy=true;R.err=false;R.more=false;draw();
+ api('stations/search?countrycode=FR&hidebroken=true&order=clickcount&reverse=true&limit='+PAGE+'&offset='+R.off+(R.name?'&name='+encodeURIComponent(R.name):c[1]?'&tag='+c[1]:''),function(d){
+  if(t!==R.ticket)return;R.busy=false;
+  if(!d){R.err=true;draw();return}
+  var seen={};R.items.forEach(function(x){seen[key(x.n)]=x});
+  d.forEach(function(s){var n=clean(s.name||''),k=key(n)||n,u=stream(s);if(!n)return;
+   if(seen[k]){if(!seen[k].u&&u){seen[k].u=u;seen[k].id=s.stationuuid}return}
+   seen[k]={n:n,r:1,u:u,id:s.stationuuid};R.items.push(seen[k])});
+  R.off+=PAGE;R.more=d.length===PAGE;draw();
+ });
+}
+/* flux des grandes radios : recherchés à l'avance, car l'iPad exige que la lecture parte du toucher */
+var primed=false;
+function prime(){
+ if(primed)return;primed=true;
+ api('stations/search?countrycode=FR&hidebroken=true&order=clickcount&reverse=true&limit=500',function(d){
+  if(!d){primed=false;return}
+  var m={};d.forEach(function(s){var u=stream(s),k=key(clean(s.name||''));if(u&&!m[k])m[k]=u});
+  KNOWN.forEach(function(n){if(m[key(n)])streams[n]=m[key(n)]});save('streams',streams);
+ });
+}
+function urlOf(it){return it.u||(/radiofrance/.test(DIRECT[it.n])?'':streams[it.n])||DIRECT[it.n]||''}
+function radio(it){
+ var u=urlOf(it);
+ if(out==='ipad'){
+  if(!u){msg(it.n+' : pas de direct trouvé. Essayez « Echo ».');prime();return}
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  show({n:it.n,r:1,u:it.u,id:it.id,direct:true});turn(false);msg('Connexion à '+it.n+'…');
+  au.src=u;var p=au.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la radio')});
+  if(it.id)api('url/'+it.id,function(){});
+ }else{hush();show({n:it.n,r:1,u:it.u,id:it.id});turn(true);say('mets la radio '+it.n)}
+ draw();
+}
+au.addEventListener('playing',function(){if(now&&now.direct){turn(true);msg('En direct : '+now.n)}});
+au.addEventListener('waiting',function(){if(now&&now.direct&&!au.paused)msg('Chargement de '+now.n+'…')});
+au.addEventListener('error',function(){if(now&&now.direct&&au.getAttribute('src')){turn(false);msg(now.n+' ne répond pas sur l’iPad. Essayez « Echo ».')}});
+function neighbours(){return tab===0?favs.filter(function(f){return f.r}):CHIPS[R.chip][1]===null&&!R.name?KNOWN.map(function(n){return{n:n,r:1}}):R.items}
+function control(c){
+ if(now&&now.r&&c==='Suivant'){
+  var l=neighbours(),i,at=-1;for(i=0;i<l.length;i++)if(l[i].n===now.n)at=i;
+  if(out==='ipad')for(i=1;i<=l.length;i++){if(urlOf(l[(at+i)%l.length])){at=(at+i-1)%l.length;break}}
+  if(l.length)radio(l[(at+1)%l.length]);return}
+ if(now&&now.direct){
+  if(c==='Pause'||c==='Stop'){hush();turn(false);msg(now.n+' : arrêtée')}
+  else if(c==='Reprendre')radio(now);
+  else msg('Réglez le son avec les boutons de l’iPad');
+  return}
+ if(c==='Pause'||c==='Stop')turn(false);if(c==='Reprendre')turn(true);
+ say(orders[c]);
+}
+/* affichage */
+function find(it){for(var i=0;i<favs.length;i++)if(favs[i].n===it.n&&!favs[i].r===!it.r)return i;return -1}
+function toggle(it){var i=find(it);
+ if(i<0){favs.push({n:it.n,p:it.p,r:it.r,u:it.u,id:it.id});msg('Ajouté aux favoris : '+it.n)}else{favs.splice(i,1);msg('Retiré des favoris : '+it.n)}
+ save('favs',favs);draw()}
+function cell(b,it){var d=el('div','cell'),y=find(it)>=0,h=btn(y?'♥︎':'♡︎','hrt'+(it.r?' r':'')+(y?' y':''),function(){toggle(it)});
+ h.setAttribute('aria-label',(y?'Retirer des favoris : ':'Ajouter aux favoris : ')+it.n);d.appendChild(b);d.appendChild(h);return d}
+function sleeve(it){
+ var h=hash(it.n),b=btn('','slv'+(now&&!now.r&&now.n===it.n?' cur':''),function(){music(it.n,it.p)});
+ b.appendChild(el('span','vin'));var c=el('span','cov p'+h%5);c.style.backgroundColor=colors[h%7];c.appendChild(el("b",it.n.length>20?"lg":"",it.n));b.appendChild(c);return cell(b,it)}
+function rkey(it){return cell(btn(it.n,'rk'+(now&&now.r&&now.n===it.n?' cur':''),function(){radio(it)}),it)}
+function chip(label,sel,fn){return btn(label,'chip'+(sel?' sel':''),fn)}
+function draw(){
+ var o=$('out'),top=o.scrollTop,g=el('div','grid');
+ $('tabs').innerHTML='';o.innerHTML='';
+ $('q').placeholder=tab===RADIO?'Chercher une radio…':tab===0?'Titre et artiste à ajouter…':'Artiste, titre, style…';$('add').style.display=tab===RADIO?'none':'';$('go').textContent=tab===RADIO?'Chercher':'Jouer';
+ TABS.forEach(function(x,i){$('tabs').appendChild(btn(x,'tab'+(i===tab?' sel':''),function(){tab=i;$('q').value='';if(i===RADIO)prime();draw();o.scrollTop=0}))});
+ function where(){
+   var w=el('div','row');w.appendChild(el('span','lbl','Écouter la radio sur'));
+   [['echo','Echo (voix)'],['ipad','iPad (direct)']].forEach(function(x){w.appendChild(chip(x[1],out===x[0],function(){out=x[0];save('out',out);prime();draw()}))});o.appendChild(w)}
+ if(tab===0){
+  var songs=favs.filter(function(f){return !f.r}),rads=favs.filter(function(f){return f.r});
+  o.appendChild(el('h2','','Mes chansons et musiques'));
+  if(songs.length){songs.forEach(function(f){g.appendChild(sleeve(f))});o.appendChild(g)}
+  else o.appendChild(el('p','info','Écrivez un titre et son artiste en haut, puis touchez « ♥︎ Ajouter ». Ou touchez le cœur d’un disque.'));
+  o.appendChild(el('h2','','Mes radios'));
+  if(rads.length){where();var g2=el('div','grid');rads.forEach(function(f){g2.appendChild(rkey(f))});o.appendChild(g2)}
+  else{o.appendChild(el('p','info','Touchez le cœur d’une radio pour la ranger ici.'));o.appendChild(btn('Voir les radios','pill dark',function(){tab=RADIO;prime();draw();o.scrollTop=0}))}
+ }else if(tab===RADIO){
+  where();
+  var r=el('div','row');CHIPS.forEach(function(c,i){r.appendChild(chip(c[0],i===R.chip&&!R.name,function(){R.chip=i;R.name='';$('q').value='';if(c[1]===null){R.ticket++;R.busy=false;draw()}else fetchRadios(true)}))});o.appendChild(r);
+  var preset=CHIPS[R.chip][1]===null&&!R.name;
+  if(R.name)o.appendChild(el('p','info','Résultats pour « '+R.name+' »'));
+  neighbours().forEach(function(s,i){g.appendChild(rkey(s,i))});o.appendChild(g);
+  if(!preset){
+   if(R.busy)o.appendChild(el('p','info','Recherche des radios…'));
+   else if(R.err){o.appendChild(el('p','info','L’annuaire des radios ne répond pas. Vérifiez le Wi-Fi.'));o.appendChild(btn('Réessayer','pill dark',function(){fetchRadios(false)}))}
+   else if(!R.items.length)o.appendChild(el('p','info','Aucune radio trouvée.'));
+   else if(R.more){var m=el('p','foot');m.appendChild(btn('Voir plus de radios','pill dark',function(){fetchRadios(false)}));o.appendChild(m)}
+  }
+ }else{groups[tab-1][1].forEach(function(x,i){g.appendChild(sleeve({n:x[0],p:x[1]},i))});o.appendChild(g)}
+ o.scrollTop=top;
+}
+for(var i=0;i<11;i++){var s=el('span');s.style.animationDelay=(-(i*37%10)/10)+'s';s.style.animationDuration=(.6+(i*7%5)/10)+'s';$('eq').appendChild(s)}
+controls.forEach(function(c){$('ctl').appendChild(btn(c,'',function(){control(c)}))});
+$('f').onsubmit=function(e){e.preventDefault();var q=$('q').value.trim();$('q').blur();
+ if(tab===RADIO){R.name=q;if(q||CHIPS[R.chip][1]!==null)fetchRadios(true);else draw()}else if(q)music(q)};
+$('keep').onclick=function(){
+ if(!now){msg('Lancez d’abord un disque ou une radio');return}
+ if(find(now)>=0)msg(now.n+' est déjà dans vos favoris');else toggle(now)};
+$('add').onclick=function(){var q=$('q').value.trim();if(!q){msg('Écrivez d’abord un titre ou un artiste');return}
+ $('q').blur();$('q').value='';if(find({n:q})>=0)msg(q+' est déjà dans vos favoris');else toggle({n:q})};
+$('gear').onclick=function(){var s=$('set').style;s.display=s.display==='block'?'none':'block'};
+$('room').value=room;$('wake').value=wake;
+$('room').oninput=function(){room=this.value.trim();save('room',room)};
+$('wake').oninput=function(){wake=this.value.trim()||'Alexa';save('wake',wake)};
+$('test').onclick=function(){say('quelle heure est-il ?',true)};
+draw();if(out==='ipad')prime();
+})();
+</script></body></html>
