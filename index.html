@@ -142,8 +142,8 @@ var groups=[
 ['Ambiances',[['Fête','de la musique pour faire la fête'],['Détente','de la musique relaxante'],['Dîner','de la musique pour le dîner'],['Romantique','de la musique romantique'],['Réveil en douceur','de la musique douce'],['Noël','des chansons de Noël']]],
 ['Époques',[['Années 60','les tubes des années 60'],['Années 70','les tubes des années 70'],['Années 80','les tubes des années 80'],['Années 90','les tubes des années 90'],['Années 2000','les tubes des années 2000'],['Du moment','les tubes du moment']]],
 ['Styles',[['Chanson française','de la chanson française'],['Rock','du rock'],['Jazz','du jazz'],['Disco','du disco'],['Classique','de la musique classique'],['Soul','de la soul'],['Reggae','du reggae'],['Électro','de la musique électro'],['Blues','du blues']]],
-['Artistes',[['Édith Piaf'],['Johnny Hallyday'],['Jean-Jacques Goldman'],['Daft Punk'],['Queen'],['ABBA'],['The Beatles'],['Stevie Wonder'],['Céline Dion'],['Stromae'],['Charles Aznavour'],['Michael Jackson']]]];
-var TABS=['♥︎ Favoris','Ambiances','Époques','Styles','Artistes','Radios','⚡︎ Direct'],RADIO=5,DIRECT_TAB=6;if(vm&&!favs.length)tab=DIRECT_TAB;
+['Artistes',[['Johnny Hallyday'],['Céline Dion'],['Michael Jackson'],['David Guetta'],['Rihanna'],['Bruno Mars'],['Shakira'],['Taylor Swift'],['Linkin Park'],['Édith Piaf'],['Jean-Jacques Goldman'],['Daft Punk'],['Queen'],['ABBA'],['The Beatles'],['Stevie Wonder'],['Stromae'],['Charles Aznavour']]]];
+var TABS=['♥︎ Favoris','Ambiances','Époques','Styles','Artistes','Radios','⚡︎ Amazon'],RADIO=5,DIRECT_TAB=6;if(vm&&!favs.length)tab=DIRECT_TAB;
 var colors=['#d8344b','#1f7f8c','#e0691a','#6b3fa0','#2c7a43','#b32472','#22539c'];
 var controls=['Pause','Reprendre','Suivant','Son −','Son +','Stop'];
 var orders={'Pause':'mets en pause','Reprendre':'reprends la musique','Suivant':'chanson suivante','Son −':'baisse le son','Son +':'monte le son','Stop':'arrête la musique'};
@@ -183,8 +183,45 @@ function vsync(){if(!vm)return;msg('Lecture de vos disques…');
 var last=0;
 function fire(d,label,after){var t=Date.now();if(t-last<2000)return false;last=t;msg('Envoi à l’Echo : '+label+'…');
  vcall('trigger?device='+encodeURIComponent(d.id),function(e){msg(e||'Envoyé à l’Echo : '+label);after(!e)});return true}
+/* disques en direct : radios musicales du même thème */
+var THEMES={"Fête":[["Nostalgie Party","https://streaming.nrjaudio.fm/ouqis8yoeo8p"],["Hotmix Party","https://streaming.hotmixradio.com/hotmix-party-en-mp3?provider=radiobrowser"],["NRJ Party Hits","https://streaming.nrjaudio.fm/oumvqt8fnozc"]],
+"Détente":[["PulsRadio Lounge","https://icecast.pulsradio.com/relaxHD.mp3"],["Hotmix Zen","https://streaming.hotmixradio.com/hotmix-zen-en-mp3?provider=radiobrowser"],["Chérie FM Zen","https://streaming.nrjaudio.fm/ouj3acnxeb5p"]],
+"Dîner":[["Hotmix Dinner Lounge","https://streaming.hotmixradio.com/hotmix-dinner-lounge-en-mp3?provider=radiobrowser"],["Jazz Radio Lounge","https://jazzlounge.ice.infomaniak.ch/jazzlounge-high.aac?i=57064"],["Hotmix Piano Bar","https://streaming.hotmixradio.com/hotmix-piano-bar-en-mp3?provider=radiobrowser"]],
+"Romantique":[["Nostalgie Les Plus Grands Slows","https://streaming.nrjaudio.fm/ouq5ucyoeo8p"],["RFM Slow","https://stream.rfm.fr/rfm-wr13.aac"],["Hotmix Love","https://streaming.hotmixradio.com/hotmix-love-fr-mp3"]],
+"Réveil en douceur":[["Hotmix Slow Morning","https://streaming.hotmixradio.com/hotmix-slow-morning-en-mp3?provider=radiobrowser"],["Chérie FM Acoustic","https://streaming.nrjaudio.fm/ouw8wysk6j4d?origine=fluxradios&aw_0_1st.station=CHERIE-ACOUSTIC"],["OUI FM ACOUSTIC","https://ouifmacoustic.ice.infomaniak.ch/ouifmacoustic.mp3"]],
+"Noël":[["Hotmix Christmas","https://streaming.hotmixradio.com/hotmix-christmas-en-mp3?provider=radiobrowser"],["4U Christmas","https://live.4uradios.com/4uchristmas.mp3?provider=radiobrowser"],["RADIO NOËL","https://play.radioking.io/radio-noel"]],
+"Années 60":[["Nostalgie Le Meilleur De 60","https://streaming.nrjaudio.fm/ousrg6m4z85f?origine=fluxradios&aw_0_1st.station=Nostalgie-Best-of-60"],["Chante France 60's","https://chantefrance60s.ice.infomaniak.ch/chantefrance60s-128.mp3"],["OUI FM ROCK 60's","https://ouifmrock60s.ice.infomaniak.ch/ouifmsixties.mp3"]],
+"Années 70":[["Nostalgie 70","https://streaming.nrjaudio.fm/ouvtu2oarp52"],["Chante France 70's","https://chantefrance70s.ice.infomaniak.ch/chantefrance70s-128.mp3"],["M40 70'S","https://live.m40radio.fr/listen/m40-70s/m40-70s-128.mp3?aw_0_req.gdpr=false&_t=1796862320105"]],
+"Années 80":[["Nostalgie 80","https://streaming.nrjaudio.fm/ou8ovpgk7oiu"],["Hotmix 80","https://streaming.hotmixradio.com/hotmix-80-fr-mp3"],["Chante France 80's","https://chantefrance80s.ice.infomaniak.ch/chantefrance80s-128.mp3"]],
+"Années 90":[["Nostalgie 90","https://streaming.nrjaudio.fm/ousg2xm4z85f?origine=fluxradios&aw_0_1st.station=Nostalgie-Best-Of-90"],["Hotmix 90","https://streaming.hotmixradio.com/hotmix-90-en-mp3?provider=radiobrowser"],["RFM PARTY 90","https://rfm.lmn.fm/rfm-wr5.aac"]],
+"Années 2000":[["Chérie FM 2000","https://streaming.nrjaudio.fm/ouf2ebtx4thg"],["Hotmix 2000","https://streaming.hotmixradio.fr/hotmix-2000s-en-mp3"],["NRJ Hits 2000'","https://streaming.nrjaudio.fm/ouotn47nfibk"]],
+"Du moment":[["NRJ Hits du Moment","https://streaming.nrjaudio.fm/ouqiikyoeo8p"],["Hotmix Hits","https://streaming.hotmixradio.fr/hotmix-hits-en-mp3"],["Chérie FM Nouveautés","https://streaming.nrjaudio.fm/oubyh4j25zuw"]],
+"Chanson française":[["ICI 100% Chansons françaises","https://icecast.radiofrance.fr/fbchansonfrancaise-hifi.aac"],["Nostalgie Chansons Françaises","https://streaming.nrjaudio.fm/ou3ci9uizv6i"],["Chante France","https://chantefrance.ice.infomaniak.ch/chantefrance-128.mp3"]],
+"Rock":[["OUI FM CLASSIC ROCK","https://ouifm3.ice.infomaniak.ch/ouifm3.mp3"],["Nostalgie Rock","https://streaming.nrjaudio.fm/ouwrpwsk6j4d?origine=fluxradios&aw_0_1st.station=Nostalgie-Rock"],["Hotmix Rock","https://streaming.hotmixradio.com/hotmix-rock-en-mp3?provider=radiobrowser"]],
+"Jazz":[["Jazz Radio","https://jazzradio.ice.infomaniak.ch/jazzradio-high.aac?i=84509"],["Hotmix Jazz","https://streaming.hotmixradio.com/hotmix-jazz-en-mp3?provider=radiobrowser"],["Nostalgie Jazz","https://stream.rcs.revma.com/5t0ewz43ehuvv"]],
+"Disco":[["Nostalgie Disco Fever","https://streaming.nrjaudio.fm/ou4swshtd2ko"],["Hotmix Disco Funk","https://streaming.hotmixradio.com/hotmix-disco-funk-en-mp3?provider=radiobrowser"],["M40 Disco","https://live.m40radio.fr/listen/m40-disco/m40-disco-128.mp3?aw_0_req.gdpr=false&_t=1796863299627"]],
+"Classique":[["Radio Classique","https://radioclassique.ice.infomaniak.ch/radioclassique-high.mp3"],["Hotmix Classical","https://streaming.hotmixradio.com/hotmix-classical-en-mp3?provider=radiobrowser"]],
+"Soul":[["Nova Soul","https://nova-soul.ice.infomaniak.ch/nova-soul-128.mp3"],["Nostalgie Soul","https://streaming.nrjaudio.fm/oudjpq2h9r57"],["Hotmix Classic Soul","https://streaming.hotmixradio.fr/hotmix-classic-soul-en-mp3?provider=radiobrowser"]],
+"Reggae":[["Nova Reggae","https://nova-reggae.ice.infomaniak.ch/nova-reggae-128.mp3"],["OUI FM REGGAE","https://ouifmganja.ice.infomaniak.ch/ouifmganja-128.mp3"],["Hotmix Reggae","https://streaming.hotmixradio.com/hotmix-reggae-en-mp3?provider=radiobrowser"]],
+"Électro":[["Hotmix Electro Dance","https://streaming.hotmixradio.com/hotmix-electro-dance-en-mp3?provider=radiobrowser"],["NRJ Electro","https://streaming.nrjaudio.fm/our78wvukkaq"],["Pure ElectroRadio","https://str0.creacast.com/purelectro"]],
+"Blues":[["JazzRadio.fr Blues","https://jazzblues.ice.infomaniak.ch/jazzblues-high.mp3"],["Nostalgie Blues","https://streaming.nrjaudio.fm/ou8ordgk7oiu?origine=fluxurlradio&aw_0_1st.station=Nostalgie-Blues"],["Hotmix Blues","https://streaming.hotmixradio.com/hotmix-blues-en-mp3?provider=radiobrowser"]],
+"Johnny Hallyday":[["100% Johnny","https://listen.radioking.com/radio/330148/stream/383350"],["Allzic Radio Hommage Johnny","https://allzic56.ice.infomaniak.ch/allzic56.aac"]],
+"Céline Dion":[["Nostalgie Celine Dion","https://streaming.nrjaudio.fm/ou2q4fpw5hs7"],["M40 Céline Dion","https://live.m40radio.fr/listen/m40-celine-dion/m40-celine-dion-128.mp3?aw_0_req.gdpr=false&_t=1796863085573"],["Chérie FM Génération Céline","https://streaming.nrjaudio.fm/ou87b5gk7oiu"]],
+"Michael Jackson":[["Nostalgie Michael Jackson","https://streaming.nrjaudio.fm/ou87iagk7oiu"]],
+"David Guetta":[["NRJ David Guetta","https://streaming.nrjaudio.fm/outdax6ubafg"]],
+"Bruno Mars":[["NRJ BRUNO MARS","https://streaming.nrjaudio.fm/ouycwb36zcw2?origine=playernrj&aw_0_req.userConsentV2=&aw_0_1st.station="]],
+"Rihanna":[["NRJ Rihanna","https://streaming.nrjaudio.fm/ouh8nqapu6pb"]],
+"Shakira":[["NRJ Shakira","https://streaming.nrjaudio.fm/ou8754gk7oiu"]],
+"Taylor Swift":[["NRJ - Taylor Swift","https://streaming.nrjaudio.fm/ouhsomapu6pb"]],
+"Linkin Park":[["NRJ LINKIN PARK","https://streaming.nrjaudio.fm/ouvfbfoarp52"]]};
+function silent(){return!!vm||out==='ipad'}
+function theme(n,p,i,tries){
+ var l=THEMES[n];i=(i+l.length)%l.length;if(window.speechSynthesis)speechSynthesis.cancel();
+ show({n:n,p:p,direct:true,th:i,tries:tries||0});turn(false);msg('Connexion à '+l[i][0]+'…');
+ au.src=l[i][1];var q=au.play();if(q&&q.catch)q.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la musique')});draw()}
 function music(n,p){
- if(vm){var d=vfind(n);if(!d){msg(n+' : pas encore relié à l’Echo');return}
+ if(silent()&&!(vm&&vfind(n))){if(THEMES[n])theme(n,p,0);else msg(n+' : demandez-le à la voix à Alexa');return}
+ if(vm){var d=vfind(n);
   if(fire(d,n,function(ok){turn(ok)})){hush();show({n:n,p:p});turn(false);draw()}return}
  hush();show({n:n,p:p});turn(true);draw();say('mets '+(p||n)+' sur Amazon Music')}
 
@@ -268,11 +305,14 @@ function radio(it){
  }else{hush();show({n:it.n,r:1,u:it.u,id:it.id});turn(true);say('mets la radio '+it.n)}
  draw();
 }
-au.addEventListener('playing',function(){if(now&&now.direct){turn(true);msg('En direct : '+now.n)}});
+au.addEventListener('playing',function(){if(now&&now.direct){turn(true);msg('En direct : '+(now.th!==undefined?THEMES[now.n][now.th][0]:now.n));if(now.th!==undefined)now.tries=0}});
 au.addEventListener('waiting',function(){if(now&&now.direct&&!au.paused)msg('Chargement de '+now.n+'…')});
-au.addEventListener('error',function(){if(now&&now.direct&&au.getAttribute('src')){turn(false);msg(now.n+' ne répond pas sur l’iPad. Essayez « Echo ».')}});
+au.addEventListener('error',function(){if(now&&now.direct&&au.getAttribute('src')){
+ if(now.th!==undefined&&now.tries+1<THEMES[now.n].length){theme(now.n,now.p,now.th+1,now.tries+1);return}
+ turn(false);msg(now.n+' ne répond pas. '+(now.th!==undefined?'Réessayez plus tard.':'Essayez une autre radio.'))}});
 function neighbours(){return tab===0?favs.filter(function(f){return f.r}):CHIPS[R.chip][1]===null&&!R.name?KNOWN.map(function(n){return{n:n,r:1}}):R.items}
 function control(c){
+ if(now&&now.th!==undefined&&(c==='Suivant'||c==='Reprendre')){theme(now.n,now.p,now.th+(c==='Suivant'?1:0));return}
  if(now&&now.r&&c==='Suivant'){
   var l=neighbours(),i,at=-1;for(i=0;i<l.length;i++)if(l[i].n===now.n)at=i;
   if(out==='ipad')for(i=1;i<=l.length;i++){if(urlOf(l[(at+i)%l.length])){at=(at+i-1)%l.length;break}}
@@ -297,7 +337,7 @@ function cell(b,it){var d=el('div','cell'),y=find(it)>=0,h=btn(y?'♥︎':'♡�
 function sleeve(it){
  var h=hash(it.n),b=btn('','slv'+(now&&!now.r&&now.n===it.n?' cur':''),function(){music(it.n,it.p)});
  b.appendChild(el('span','vin'));var c=el('span','cov p'+h%5);c.style.backgroundColor=colors[h%7];c.appendChild(el("b",it.n.length>20?"lg":"",it.n));b.appendChild(c);
- if(vm){if(vfind(it.n))b.appendChild(el('span','zap','⚡︎ direct'));else b.className+=' off'}return cell(b,it)}
+ if(vm&&vfind(it.n))b.appendChild(el('span','zap','⚡︎ Amazon'));else if(silent()&&!THEMES[it.n])b.className+=' off';return cell(b,it)}
 function rkey(it){return cell(btn(it.n,'rk'+(now&&now.r&&now.n===it.n?' cur':''),function(){radio(it)}),it)}
 function chip(label,sel,fn){return btn(label,'chip'+(sel?' sel':''),fn)}
 function draw(){
@@ -307,7 +347,7 @@ function draw(){
  $('tabs').className=vm?'vm':'';
  (vm?[0,6,1,2,3,4,5]:[0,1,2,3,4,5]).forEach(function(i){$('tabs').appendChild(btn(TABS[i],'tab'+(i===tab?' sel':''),function(){tab=i;$('q').value='';if(i===DIRECT_TAB)vsync();if(i===RADIO)prime();draw();o.scrollTop=0}))});
  function where(){
-   var w=el('div','row');w.appendChild(el('span','lbl','Écouter la radio sur'));
+   var w=el('div','row');w.appendChild(el('span','lbl','Écouter sur'));
    [['echo','Echo (voix)'],['ipad','iPad (direct)']].forEach(function(x){w.appendChild(chip(x[1],out===x[0],function(){out=x[0];save('out',out);prime();draw()}))});o.appendChild(w)}
  if(tab===0){
   var songs=favs.filter(function(f){return !f.r}),rads=favs.filter(function(f){return f.r});
@@ -339,7 +379,7 @@ function draw(){
 for(var i=0;i<11;i++){var s=el('span');s.style.animationDelay=(-(i*37%10)/10)+'s';s.style.animationDuration=(.6+(i*7%5)/10)+'s';$('eq').appendChild(s)}
 controls.forEach(function(c){$('ctl').appendChild(btn(c,'',function(){control(c)}))});
 $('f').onsubmit=function(e){e.preventDefault();var q=$('q').value.trim();$('q').blur();
- if(tab===RADIO){R.name=q;if(q||CHIPS[R.chip][1]!==null)fetchRadios(true);else draw()}else if(q)music(q)};
+ if(tab===RADIO){R.name=q;if(q||CHIPS[R.chip][1]!==null)fetchRadios(true);else draw()}else if(q){if(silent()&&!THEMES[q]&&!(vm&&vfind(q))){tab=RADIO;R.name=q;fetchRadios(true);msg('Je cherche « '+q+' » dans les radios')}else music(q)}};
 $('keep').onclick=function(){
  if(!now){msg('Lancez d’abord un disque ou une radio');return}
  if(find(now)>=0)msg(now.n+' est déjà dans vos favoris');else toggle(now)};
