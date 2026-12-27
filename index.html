@@ -119,11 +119,11 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 <button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="mode"></button> <button class="pill" type="button" id="test">Tester : demander l’heure</button><p id="ver" style="margin:14px 0 8px;font-size:17px;font-weight:700"></p><button class="pill" type="button" id="maj">Mettre à jour</button></div>
 <div id="tabs"></div><div id="out"></div>
 </div></div>
-<script src="catalogue.js?v=10"></script>
+<script src="catalogue.js?v=11"></script>
 <audio id="au" preload="none"></audio>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},VERSION=10;
+var $=function(i){return document.getElementById(i)},VERSION=11;
 function load(k,d){try{var v=JSON.parse(localStorage.getItem('jb_'+k));return v===null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem('jb_'+k,JSON.stringify(v))}catch(e){}}
 function btn(label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
@@ -229,13 +229,16 @@ function prime(){
   KNOWN.forEach(function(n){if(m[key(n)])streams[n]=m[key(n)]});save('streams',streams);
  });
 }
-function urlOf(it){return it.u||(/radiofrance/.test(DIRECT[it.n])?'':streams[it.n])||DIRECT[it.n]||''}
-function radio(it){
- var u=urlOf(it);
+/* flux continu relevé d'abord, puis secours : l'ancien iPad se bloque souvent sur les flux découpés (m3u8) */
+function urls(it){var l=[],t=[DIRECT[it.n],it.u,streams[it.n],CATALOGUE.alt[it.n]],i;for(i=0;i<t.length;i++)if(t[i]&&l.indexOf(t[i])<0)l.push(t[i]);
+ return l.filter(function(u){return!/m3u8/.test(u)}).concat(l.filter(function(u){return/m3u8/.test(u)}))}
+function urlOf(it){return urls(it)[0]||''}
+function radio(it,k){
+ k=k||0;var u=urls(it)[k];
  if(out==='ipad'){
   if(!u){msg(it.n+' : pas de direct trouvé. Essayez « Echo ».');prime();return}
   if(window.speechSynthesis)speechSynthesis.cancel();
-  show({n:it.n,r:1,u:it.u,id:it.id,direct:true});turn(false);msg('Connexion à '+it.n+'…');
+  show({n:it.n,r:1,u:it.u,id:it.id,direct:true,k:k});turn(false);msg('Connexion à '+it.n+'…');
   begin(u);var p=au.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la radio')});
   if(it.id)api('url/'+it.id,function(){});
  }else{hush();show({n:it.n,r:1,u:it.u,id:it.id});turn(true);say('mets la radio '+it.n)}
@@ -248,6 +251,7 @@ function label(){return now.th!==undefined?THEMES[now.n][now.th][0]:now.n}
 function clock(){return Math.floor(secs/60)+':'+('0'+secs%60).slice(-2)}
 function giveUp(){
  if(now.th!==undefined&&now.tries+1<THEMES[now.n].length){theme(now.n,now.p,now.th+1,now.tries+1);return}
+ if(now.r&&urls(now)[now.k+1]){radio(now,now.k+1);return}
  want=false;turn(false);msg(now.n+' ne répond pas. '+(now.th!==undefined?'Réessayez plus tard.':'Essayez une autre radio.'))}
 function again(){
  if(!want||!now||!now.direct)return;
@@ -273,7 +277,7 @@ function control(c){
   if(l.length)radio(l[(at+1)%l.length]);return}
  if(now&&now.direct){
   if(c==='Pause'||c==='Stop'){hush();turn(false);msg(now.n+' : arrêtée')}
-  else if(c==='Reprendre')radio(now);
+  else if(c==='Reprendre')radio(now,now.k);
   else msg('Réglez le son avec les boutons de l’iPad');
   return}
  if(vm){var d=vfind(c);
