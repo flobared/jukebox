@@ -16,11 +16,6 @@ button{cursor:pointer}
 /* meuble */
 #cab{flex:none;width:410px;padding:8px;border-radius:205px 205px 20px 20px;background:linear-gradient(100deg,#8d8f94,#f4f4f2 22%,#96989c 45%,#fbfbf8 70%,#7f8186)}
 .neon{height:100%;padding:17px;border-radius:197px 197px 14px 14px;position:relative;overflow:hidden;background:linear-gradient(#ff3d6e,#ff9d1f 40%,#ffe066 62%,#ff6a2b)}
-.neon2{position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(#ffd23f,#35d0a5 35%,#2aa7ff 65%,#ff4fa0);opacity:0}
-.on .neon2{animation:glow 6s ease-in-out infinite alternate}
-@keyframes glow{to{opacity:1}}
-.b{position:absolute;bottom:-12px;width:9px;height:9px;border-radius:50%;background:#fffbe0;opacity:.85;animation:up 8s linear infinite}
-@keyframes up{to{transform:translateY(-820px)}}
 .wood{height:100%;padding:8px;border-radius:180px 180px 8px 8px;background:linear-gradient(90deg,#5b2411,#a34f22 30%,#7a3316 60%,#4a1b0c);position:relative}
 .in{height:100%;border-radius:172px 172px 4px 4px;background:#150d12;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:18px 14px 12px}
 #sign{font:bold 44px "Snell Roundhand","SnellRoundhand-Bold",cursive;color:#ffe9a8;text-shadow:0 0 4px #ff9d2e,0 0 16px #ff3d6e;line-height:1.1;margin:0;text-align:center}
@@ -66,17 +61,18 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 #out{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff1d0;color:#2a1015;border-radius:0 0 10px 10px;padding:14px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:16px 12px}
 /* pochettes 45 tours */
-.slv{height:150px;padding:0;background:none;position:relative;text-align:left}
-.slv:active{transform:scale(.97)}
+.slv{height:152px;position:relative;text-align:left;cursor:pointer}
+.slv:active .nm{background:#ffe6a0}
 .vin{position:absolute;right:0;top:9px;width:132px;height:132px;border-radius:50%;background:url(img/vin.png) 0 0/132px 132px no-repeat}
-.cov{position:absolute;left:0;top:0;bottom:0;right:24px;border-radius:4px;overflow:hidden;color:#fff;box-shadow:2px 2px 4px rgba(50,20,0,.4)}
-.cov b{position:absolute;left:0;right:0;bottom:0;padding:9px 10px;font-size:18px;line-height:1.12;background:#fff8e6;color:#2a1015;max-height:74px;overflow:hidden}.cov b.lg{font-size:15px}
+.cov{position:relative;margin-right:24px;height:152px;border-radius:4px;background:#fff8e6}
+.art{height:98px;border-radius:4px 4px 0 0}
+.nm{height:54px;display:flex;align-items:center;padding:0 8px;border-radius:0 0 4px 4px;font-size:17px;line-height:1.12;font-weight:700;color:#2a1015}.nm.lg{font-size:14px}
 .p0{background-image:url(img/p0.png);background-size:100% 150px;background-repeat:no-repeat}
 .p1{background-image:url(img/p1.png);background-size:100% 150px;background-repeat:no-repeat}
 .p2{background-image:url(img/p2.png);background-size:100% 150px;background-repeat:no-repeat}
 .p3{background-image:url(img/p3.png);background-size:100% 150px;background-repeat:no-repeat}
-.p4{background-image:url(img/p4.png);background-size:100% 150px;background-repeat:no-repeat}
-.cur .cov{box-shadow:0 0 0 4px #ff6a2b}.cur .vin{transform:translateX(8px)}
+.p4{background-image:url(img/p4.png);background-size:100% 150px;background-repeat:no-repeat;background-position:0 100%}
+.cur .cov{box-shadow:0 0 0 4px #ff6a2b}.cur .vin{right:-8px}
 /* touches radio */
 .rk{height:70px;padding:0 12px 0 22px;background:linear-gradient(#fffdf6,#ecdcb8);border-bottom:4px solid #b79c68;text-align:left;font-size:16px;line-height:1.15;position:relative;overflow:hidden}
 .rk:before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:#1f7f8c}
@@ -104,10 +100,10 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 #cmd{margin-left:36px;padding-top:26px}
 #side{margin:14px 0 0}}
 @media (max-height:710px) and (orientation:landscape){.in{padding-top:8px}#sign{font-size:34px}#app{padding:8px}#ctl button{height:44px}#keep{height:40px}#eq{height:24px;margin:2px 0}#deck,#dial{margin-top:0}}
-@media (prefers-reduced-motion:reduce){#disc,.b,.on .neon2,.on #eq span{animation:none}}
+@media (prefers-reduced-motion:reduce){#disc,.on #eq span{animation:none}}
 </style></head><body>
 <div id="app">
-<div id="cab"><div class="neon"><div class="neon2"></div><span class="b" style="left:4px"></span><span class="b" style="left:3px;animation-delay:-4s"></span><span class="b" style="right:4px;animation-delay:-2s"></span><span class="b" style="right:3px;animation-delay:-6s"></span>
+<div id="cab"><div class="neon">
 <div class="wood"><div class="in">
 <div><h1 id="sign">Jukebox</h1>
 <div id="deck"><div id="disc"><div id="lab"></div></div><div id="shine"></div><div id="arm"></div></div>
@@ -123,11 +119,11 @@ input{background:#fff8e6;color:#2a1015;height:48px;padding:0 14px;width:100%;min
 <button class="pill" type="button" id="vmok">Relier</button> <button class="pill" type="button" id="mode"></button> <button class="pill" type="button" id="test">Tester : demander l’heure</button><p id="ver" style="margin:10px 0 0;font-size:14px"></p></div>
 <div id="tabs"></div><div id="out"></div>
 </div></div>
-<script src="catalogue.js?v=7"></script>
+<script src="catalogue.js?v=8"></script>
 <audio id="au" preload="none"></audio>
 <script>
 (function(){
-var $=function(i){return document.getElementById(i)},VERSION=7;
+var $=function(i){return document.getElementById(i)},VERSION=8;
 function load(k,d){try{var v=JSON.parse(localStorage.getItem('jb_'+k));return v===null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem('jb_'+k,JSON.stringify(v))}catch(e){}}
 function btn(label,cls,fn){var b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}
@@ -186,12 +182,12 @@ function silent(){return!!vm||out==='ipad'}
 function theme(n,p,i,tries){
  var l=THEMES[n];i=(i+l.length)%l.length;if(window.speechSynthesis)speechSynthesis.cancel();
  show({n:n,p:p,direct:true,th:i,tries:tries||0});turn(false);msg('Connexion à '+l[i][0]+'…');
- au.src=l[i][1];var q=au.play();if(q&&q.catch)q.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la musique')});draw()}
+ au.src=l[i][1];var q=au.play();if(q&&q.catch)q.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la musique')});mark()}
 function music(n,p){
  if(silent()&&!(vm&&vfind(n))){if(THEMES[n])theme(n,p,0);else msg(n+' : demandez-le à la voix à Alexa');return}
  if(vm){var d=vfind(n);
-  if(fire(d,n,function(ok){turn(ok)})){hush();show({n:n,p:p});turn(false);draw()}return}
- hush();show({n:n,p:p});turn(true);draw();say('mets '+(p||n)+' sur Amazon Music')}
+  if(fire(d,n,function(ok){turn(ok)})){hush();show({n:n,p:p});turn(false);mark()}return}
+ hush();show({n:n,p:p});turn(true);mark();say('mets '+(p||n)+' sur Amazon Music')}
 
 /* radios */
 var KNOWN=CATALOGUE.lists[0][1];
@@ -243,7 +239,7 @@ function radio(it){
   au.src=u;var p=au.play();if(p&&p.catch)p.catch(function(e){if(e.name==='NotAllowedError')msg('Touchez « Reprendre » pour lancer la radio')});
   if(it.id)api('url/'+it.id,function(){});
  }else{hush();show({n:it.n,r:1,u:it.u,id:it.id});turn(true);say('mets la radio '+it.n)}
- draw();
+ mark();
 }
 au.addEventListener('playing',function(){if(now&&now.direct){turn(true);msg('En direct : '+(now.th!==undefined?THEMES[now.n][now.th][0]:now.n));if(now.th!==undefined)now.tries=0}});
 au.addEventListener('waiting',function(){if(now&&now.direct&&!au.paused)msg('Chargement de '+now.n+'…')});
@@ -274,11 +270,15 @@ function toggle(it){var i=find(it);
  save('favs',favs);draw()}
 function cell(b,it){var d=el('div','cell'),y=find(it)>=0,h=btn(y?'♥︎':'♡︎','hrt'+(it.r?' r':'')+(y?' y':''),function(){toggle(it)});
  h.setAttribute('aria-label',(y?'Retirer des favoris : ':'Ajouter aux favoris : ')+it.n);d.appendChild(b);d.appendChild(h);return d}
+function tag(b,it){b.jn=it.n;b.jr=!!it.r;return b}
+function mark(){var l=$('out').querySelectorAll('.slv,.rk'),i,b;for(i=0;i<l.length;i++){b=l[i];b.classList[now&&!now.r===!b.jr&&now.n===b.jn?'add':'remove']('cur')}}
 function sleeve(it){
- var h=hash(it.n),b=btn('','slv'+(now&&!now.r&&now.n===it.n?' cur':''),function(){music(it.n,it.p)});
- b.appendChild(el('span','vin'));var c=el('span','cov p'+h%5);c.style.backgroundColor=colors[h%7];c.appendChild(el("b",it.n.length>20?"lg":"",it.n));b.appendChild(c);
+ /* nom en dessous de l'image, jamais par-dessus : Safari iOS 12 oublie sinon de le dessiner */
+ var h=hash(it.n),b=el('div','slv'+(now&&!now.r&&now.n===it.n?' cur':'')),c=el('div','cov'),a=el('div','art p'+h%5);
+ tag(b,it).setAttribute('role','button');b.onclick=function(){music(it.n,it.p)};a.style.backgroundColor=colors[h%7];
+ b.appendChild(el('div','vin'));c.appendChild(a);c.appendChild(el('div','nm'+(it.n.length>20?' lg':''),it.n));b.appendChild(c);
  if(vm&&vfind(it.n))b.appendChild(el('span','zap','⚡︎ Amazon'));else if(silent()&&!THEMES[it.n])b.className+=' off';return cell(b,it)}
-function rkey(it){return cell(btn(it.n,'rk'+(now&&now.r&&now.n===it.n?' cur':''),function(){radio(it)}),it)}
+function rkey(it){return cell(tag(btn(it.n,'rk'+(now&&now.r&&now.n===it.n?' cur':''),function(){radio(it)}),it),it)}
 function chip(label,sel,fn){return btn(label,'chip'+(sel?' sel':''),fn)}
 function draw(){
  var o=$('out'),top=o.scrollTop,g=el('div','grid');
@@ -314,7 +314,7 @@ function draw(){
   subs[cur][1].forEach(function(x){g.appendChild(sleeve({n:x[0],p:x[1]}))});o.appendChild(g)}
  o.scrollTop=top;
 }
-for(var i=0;i<11;i++){var s=el('span');s.style.animationDelay=(-(i*37%10)/10)+'s';s.style.animationDuration=(.6+(i*7%5)/10)+'s';$('eq').appendChild(s)}
+for(var i=0;i<7;i++){var s=el('span');s.style.animationDelay=(-(i*37%10)/10)+'s';s.style.animationDuration=(.6+(i*7%5)/10)+'s';$('eq').appendChild(s)}
 controls.forEach(function(c){$('ctl').appendChild(btn(c,'',function(){control(c)}))});
 $('f').onsubmit=function(e){e.preventDefault();var q=$('q').value.trim();$('q').blur();
  if(tab===RADIO){R.name=q;if(q||!CHIPS[R.chip].list)fetchRadios(true);else draw()}else if(q){if(silent()&&!THEMES[q]&&!(vm&&vfind(q))){tab=RADIO;R.name=q;fetchRadios(true);msg('Je cherche « '+q+' » dans les radios')}else music(q)}};
